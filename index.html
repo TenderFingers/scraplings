@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Scraplings</title>
+<meta name="claude:search" content="A virtual pet game about little monsters hatched from junk electronics. Feed, train and clean up after one in real time, watch it evolve down different paths, then battle a friend by swapping eight-character codes between phones. Looks like a red plastic handheld toy with a green pixel screen. Also known as a V-Pet, digital pet, or monster-raising game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Rubik:wght@400;500;700&display=swap">
+<style>
+/* One fixed toy palette in both themes: red plastic, green LCD, yellow keys, oxblood underside */
+:root{color-scheme:light;--red:#c93519;--deep:#3d100b;--lcd:#b7c78f;--ink:#1b2417;--key:#ffd240;--pale:#ffe9d6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--red);color:#fff;font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h2{font-size:32px}p{margin:0 0 12px;max-width:65ch}
+button,input,select,textarea{font:500 16px/1.2 Rubik,system-ui,sans-serif;min-height:44px;border-radius:12px;border:0;padding:10px 14px}
+button{background:var(--key);color:#2b1503;box-shadow:0 4px 0 #a86a00;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #a86a00}
+button:disabled{background:#d9a58f;box-shadow:0 4px 0 #8c4a35;color:#5a2a1c;cursor:default}
+button.alt{background:var(--pale);box-shadow:0 4px 0 #b08a72}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{max-width:1040px;margin:auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#toy{max-width:480px;margin:auto;padding:12px 16px 32px}
+#toy header{display:flex;justify-content:space-between;align-items:end;margin-bottom:10px}
+#toy h1{font-size:34px;text-shadow:0 3px 0 #8f200b}
+#gen{font-weight:500}
+.bezel{background:linear-gradient(#2a2523,#161211);border-radius:22px 22px 44px 22px;padding:16px 16px 14px;box-shadow:inset 0 2px 0 #5b514d,0 6px 0 #8f200b}
+#lcd{display:block;width:100%;aspect-ratio:64/42;background:var(--lcd);border-radius:6px;box-shadow:inset 0 5px 0 #0003;cursor:pointer}
+#msg{min-height:48px;margin:10px 0 6px;color:#fff;font-weight:500;display:flex;align-items:center}
+.bars{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;font-size:14px;color:#e8dcd4}
+.pips{display:flex;gap:4px;margin-top:3px}.pips i{height:10px;flex:1;border-radius:3px;background:#544a46}.pips i.on{background:var(--key)}
+#pwr{font:400 22px/1 "Bowlby One",Impact,sans-serif;color:var(--key);display:block}
+#keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 10px;margin-top:20px}
+#keys button{padding:10px 2px}
+#keys button.hot{background:#fff;box-shadow:0 4px 0 #b08a72}
+#big{width:100%;margin-top:20px;font-size:19px;min-height:58px}
+#nosave{margin-top:16px;background:var(--deep);padding:12px;border-radius:12px}
+</style>
+<main id="toy">
+<header><h1>Scraplings</h1><span id="gen"></span></header>
+<div class="bezel">
+<canvas id="lcd" width="640" height="420" role="img" aria-label="Your Scrapling's screen"></canvas>
+<div id="msg" role="status"></div>
+<div class="bars"><div>Belly<div class="pips" id="hun"></div></div><div>Pep<div class="pips" id="pep"></div></div><div>PWR<b id="pwr">0</b></div></div>
+</div>
+<button id="big" hidden></button>
+<div id="keys">
+<button id="kFeed">Feed</button><button id="kSnack">Snack</button><button id="kTrain">Train</button><button id="kFight">Fight</button>
+<button id="kClean">Clean</button><button id="kHeal">Heal</button><button id="kLight">Lights</button><button id="kStats">Stats</button>
+</div>
+<div id="nosave" hidden>This browser isn't letting the game save. Open the link in Safari or Chrome, outside private browsing.</div>
+</main>
+
+<style>
+#book{background:var(--deep);padding:44px 0 56px}
+#dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px;margin:18px 0 44px}
+#dex div{background:var(--lcd);color:var(--ink);border-radius:10px;padding:8px 6px 10px;text-align:center;font-size:14px;font-weight:500;line-height:1.25}
+#dex canvas{width:80px;height:80px;display:block;margin:0 auto 4px}
+#dex small{display:block;font-size:13px;font-weight:400}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:36px 48px}
+.cols h2{font-size:24px;margin-bottom:12px;color:var(--key)}
+.cols ul{margin:0;padding-left:20px}.cols li{margin-bottom:8px}
+textarea{width:100%;min-height:76px;font-size:16px;background:var(--pale);color:#2b1503;margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+</style>
+<section id="book"><div class="wrap">
+<h2>Scrap book</h2>
+<div id="dex"></div>
+<div class="cols">
+<div><h2>Fight a friend</h2><ul>
+<li>Both of you tap Fight. Each phone shows a code.</li>
+<li>Swap codes out loud or by text, and type in each other's.</li>
+<li>Both phones compare PWR and type, then play out the same fight.</li>
+<li>Spark beats Sludge, Sludge beats Rust, Rust beats Spark. The edge is worth 25% PWR.</li></ul></div>
+<div><h2>Keep it alive</h2><ul>
+<li>Time runs while the game is closed, except while it sleeps.</li>
+<li>An empty belly, a messy floor, or lights left on at bedtime count as care mistakes.</li>
+<li>Mistakes, training and fights decide what it turns into.</li>
+<li>Starving or staying sick for a full waking day kills it. The next egg inherits some PWR.</li></ul></div>
+<div><h2>Back it up</h2>
+<p>Your pet lives in this browser only. Copy its save somewhere safe, or paste one here to move phones.</p>
+<textarea id="save" aria-label="Save text" autocomplete="off" spellcheck="false"></textarea>
+<div class="row"><button id="bCopy">Copy save</button><button id="bLoad" class="alt">Load save</button></div>
+<p id="saveMsg" role="status" style="margin-top:12px"></p></div>
+</div></div></section>
+
+<style>
+dialog{border:0;border-radius:22px;background:var(--pale);color:#2b1503;width:min(440px,calc(100vw - 24px));max-height:92dvh;overflow:auto;padding:20px}
+dialog::backdrop{background:#1b0502cc}
+dialog h2{font-size:26px;margin-bottom:12px}dialog :focus-visible{outline-color:var(--red)}
+dialog button.alt{background:#fff}
+.code{font:700 34px/1.1 ui-monospace,Menlo,Consolas,monospace;text-align:center;background:var(--lcd);color:var(--ink);border-radius:10px;padding:14px 4px;margin:4px 0 12px;user-select:all;-webkit-user-select:all}
+#rival{width:100%;font:700 24px/1 ui-monospace,Menlo,Consolas,monospace;text-align:center;text-transform:uppercase;background:#fff;color:#2b1503;border:2px solid #b08a72;margin:4px 0 10px}
+dialog label{font-weight:700}.full{width:100%;margin-top:10px}
+.err{color:#a01c05;font-weight:500;min-height:24px;margin:8px 0 0}
+#track{position:relative;height:54px;border-radius:10px;background:#d9b99f;overflow:hidden;margin:14px 0}
+#zone,#core{position:absolute;top:0;bottom:0}#zone{background:var(--key)}#core{background:var(--red)}
+#needle{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:#2b1503}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0 0 14px}dt{font-weight:500}dd{margin:0;text-align:right;font-weight:700}
+select{width:100%;background:#fff;color:#2b1503;border:2px solid #b08a72}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;text-align:center;align-items:center;margin-bottom:12px}
+.vs b{font:400 34px/1 "Bowlby One",Impact,sans-serif;display:block}
+</style>
+<dialog id="dFight" aria-labelledby="hF"><h2 id="hF">Fight</h2>
+<label for="myCode">Your code</label><div class="code" id="myCode"></div>
+<div class="row"><button id="bCode" class="alt">Copy code</button><button id="bFresh" class="alt" hidden>Update code</button></div>
+<p id="stale" style="margin:10px 0 0" hidden></p>
+<p style="margin:16px 0 0"><label for="rival">Their code</label></p><input id="rival" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false">
+<button id="bGo" class="full" style="margin-top:0">Connect</button><p class="err" id="fErr" role="alert"></p>
+<button id="bSpar" class="alt full">Spar with a stray (1 pep)</button><button class="alt full" data-x>Close</button></dialog>
+<dialog id="dRes" aria-labelledby="hR"><h2 id="hR"></h2><div class="vs"><div><b id="rA"></b><span id="nA"></span></div><span>vs</span><div><b id="rB"></b><span id="nB"></span></div></div>
+<p id="rTxt"></p><div id="rFriend"><p>Match check <b id="rChk"></b>. It should be the same on both phones.</p><p>If they haven't entered your code yet, it was <b id="rOld"></b>.</p></div><button class="full" data-x>Done</button></dialog>
+<dialog id="dTrain" aria-labelledby="hT"><h2 id="hT">Train</h2><p id="tTxt"></p><div id="track"><div id="zone"></div><div id="core"></div><div id="needle"></div></div><button id="bHit" class="full">Hit</button><button class="alt full" data-x>Stop</button></dialog>
+<dialog id="dStats" aria-labelledby="hS"><h2 id="hS"></h2><dl id="sList"></dl><label for="bed">Bedtime (sleeps 8 hours)</label><select id="bed" style="margin:6px 0 4px"></select><button class="full" data-x>Close</button></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+// ---------- creatures: left halves, mirrored when drawn. # dark, + mid, - light ----------
+const ART=[
+`.......###
+.....##---
+....#-----
+...#---++-
+...#--++++
+..#----++-
+..#-------
+.#--++----
+.#-++++---
+.#--++---#
+.#-----##-
+.#----#---
+.#---#----
+..#-------
+..#++-----
+...#+++---
+....##++++
+......####`,
+`........##
+.......#++
+........##
+.........#
+......####
+....##----
+...#------
+..#-------
+..#--##---
+..#--##---
+.##-------
+#+#-----##
+.##----#++
+..#++---##
+...#++++++
+....######
+....#++#..
+....####..`,
+`.##.......
+.#+#......
+.#-+#.....
+..#-######
+..#-------
+..########
+..#-------
+..#-###---
+..#-#.#---
+..#-###---
+###------#
+#+#---####
+#+#---#-#-
+.##---####
+..#+++++++
+..########
+...#++#...
+..#####...`,
+`.......###
+.....##+++
+....#+++##
+....#++#..
+....#+++##
+.....#++++
+....######
+...#------
+..#--##---
+..#--##---
+..#------#
+..#-----#.
+...#-----#
+..########
+.#++++++++
+.#--------
+..########
+.#++++++++
+..########`,
+`#.........
+##.......#
+#+#.....#+
+#++#...#++
+.#++###+++
+.#+-------
+..#-------
+..#-###---
+..#--##---
+.##------#
+#+#-----##
+#+#--#####
+#+#--#.#.#
+.##--#####
+.#+#-----#
+#++#######
+#++++#----
+#+#++#++--
+###+++####
+.######...`,
+`...###....
+..#---#...
+..#-#-####
+..#-#-#+++
+..#---#+++
+.###+#++++
+.#++++++++
+#+########
+#+#-------
+#+#.#.#.#.
+#+#-------
+#++#######
+.#++++++++
+##+#------
+#+#-------
+#+#-------
+#++#------
+.#++######
+##+++#....
+#######...`,
+`##........
+#+#.......
+#++#...###
+.#++###+++
+..#+++++++
+..########
+...#--##--
+..##--##--
+.#+#-----#
+#++#---#--
+#+++#--###
+#+-++#----
+#+--++####
+#++-++++++
+.#+++++---
+.#++++----
+.##+++----
+#+##++++++
+#++++#####
+######....`,
+`...#......
+....#...##
+.##..#.#++
+#++##.##++
+#+--+##-##
+#+-#-+#-##
+#+-#-+#---
+#+--++#--#
+.#++++##--
+..#++++###
+...#+++#++
+..#+++##--
+.#+--+###+
+.#+-+##.#-
+.#+++#..##
+..###....#
+.........#`,
+`..........
+......#...
+.....#+#..
+.......#..
+......####
+....##----
+...#------
+..#--###--
+..#--#.#--
+..#--###--
+.#--------
+.#-----###
+.#----#...
+#+-----###
+#+-----#--
+#+--------
+#++---+---
+#+++++++++
+###++##+++
+#.#######.`,
+`#...#....#
+##..##..##
+#+#.#+##++
+.#+##+++++
+..########
+..#+------
+###-###---
+#+#--##---
+#+#------#
+#++#---###
+.#++#--#.#
+###++#-###
+#+-#++#---
+#+--#+++##
+#+-#.#++#-
+#+-#.#++#-
+###..#+++#
+....#+++#.
+...#+++#..
+...#####..`,
+`......####
+.....#++++
+.....#+###
+.....#-#.-
+####.#----
+#+++##-###
+#+--+#####
+#+--++++++
+#+++++#---
+.####+#-##
+.#++##-#++
+#++++#-#++
+#+--+#--##
+#+--+##---
+#++++#####
+#+#+##++++
+######+++#
+....#+++#.
+...#++++#.
+...######.`,
+`...#..#..#
+...##+#+##
+...#+++++#
+.##.######
+#--##-----
+#-#--#++++
+#--##+++++
+.###+++---
+#+++++-###
+#++++-#...
+#+######.#
+#+#.#.#.#.
+#+#-------
+#+########
+#+++++++++
+.#++------
+.##+------
+#++#+-----
+#+++######
+#######...`,
+`....#..#..
+....##.##.
+....#+#++#
+....######
+...#------
+...#-##---
+...#--#---
+...#-----#
+....#--###
+..########
+.#--------
+.#-#######
+.#--------
+#+#-------
+#+##------
+.#.#------
+...##-----
+....#----+
+...#-----+
+...#######`];
+// name, stage, type, base PWR
+const SP=[["Egg",0,0,0],["Blip",1,0,10],["Tinnit",2,0,28],["Grubolt",2,1,25],["Fusefang",3,0,70],["Gasketoad",3,2,62],["Anvilisk",3,1,66],["Flickermoth",3,0,58],["Dripshod",3,2,42],["Voltyrant",4,0,120],["Wreckoning",4,1,118],["Sumpreme",4,2,114],["Porcelord",4,1,125]];
+const TYPE=["Spark","Rust","Sludge"],STAGE=["Egg","Baby","Kid","Adult","Final"],CAP=[0,10,25,45,60],MAX=[0,1e9,1e9,14,20];
+const beats=(a,b)=>(a===0&&b===2)||(a===2&&b===1)||(a===1&&b===0);
+const SPR=ART.map(t=>t.split("\n").map(r=>{const h=[...r].map(c=>({"#":3,"+":2,"-":1}[c]||0));return h.concat([...h].reverse())}));
+const MIN=6e4,HOUR=36e5,DAY=864e5;
+
+// ---------- state ----------
+const KEY="scraplings1",clean=(gen=1,bonus=0)=>({v:1,sp:0,crack:0,born:0,since:0,last:Date.now(),hun:3,pep:3,poo:0,sick:0,lite:1,m:0,eff:0,sEff:0,b:0,w:0,tb:0,tw:0,gen,bonus,bed:23,hT:0,pT:0,oT:0,empty:0,sickM:0,mess:0,glare:0,snk:0,sT:0,dead:0,why:"",code:"",used:[],dex:[0]});
+let S=clean(),canSave=true,note="",flash=0,anim=null;
+function adopt(o){ // accept only known fields of the right kind
+  if(!o||o.v!==1||!SP[o.sp])return null;const n=clean();
+  for(const k in n){const a=n[k],b=o[k];
+    if(Array.isArray(a)){if(Array.isArray(b))n[k]=b.filter(x=>k==="dex"?SP[x]:/^[0-9A-Z]{8}$/.test(x)).slice(-60)}
+    else if(typeof a===typeof b&&(typeof a==="string"?b.length<90:Number.isFinite(b)))n[k]=b}
+  n.hun=Math.max(0,Math.min(4,n.hun|0));n.pep=Math.max(0,Math.min(4,n.pep|0));n.poo=Math.max(0,Math.min(4,n.poo|0));n.bed=((n.bed|0)%24+24)%24;
+  if(n.code&&!unpack(n.code))n.code="";return n}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canSave=false}$("nosave").hidden=canSave}
+const stage=()=>SP[S.sp][1];
+const asleep=(t=Date.now())=>stage()>1&&!S.dead&&(new Date(t).getHours()-S.bed+24)%24<8;
+function power(){const st=stage();if(!st)return 0;let p=SP[S.sp][3]+Math.min(S.eff,CAP[st])+S.bonus;if(S.sick)p*=.8;if(!S.hun)p*=.9;return Math.max(1,Math.min(400,Math.round(p)))}
+function become(sp,t){S.sp=sp;S.since=t;S.m=S.sEff=S.b=S.w=0;if(!S.dex.includes(sp))S.dex.push(sp);note=`It turned into ${SP[sp][0]}!`;flash=8}
+function next(t){const st=stage(),age=t-S.since;
+  if(st===1&&age>=30*MIN)become(S.sEff>=4?2:3,t);
+  else if(st===2&&age>=DAY)become(S.m>=6?8:S.m<=2?(S.sEff>=15?4:5):(S.sEff>=15?6:7),t);
+  else if(st===3&&age>=3*DAY&&S.b>=10&&S.w*2>=S.b){
+    if(S.sp===8){if(S.sEff>=30)become(12,t)}
+    else if(S.m<=5)become({4:9,7:9,6:10,5:11}[S.sp],t)}}
+function die(why,t){S.dead=t;S.why=why;S.code=""}
+function minute(t){
+  if(asleep(t)){if(S.lite){if(++S.glare===120)S.m++}return}
+  if(S.glare||!S.lite){if(stage()>1&&(new Date(t).getHours()-S.bed+24)%24===8){S.lite=1;S.glare=0}}
+  const baby=stage()===1,H=baby?10:120,P=baby?10:150,O=baby?14:200;
+  if(++S.hT>=H){S.hT=0;if(S.hun)S.hun--}
+  if(++S.pT>=P){S.pT=0;if(S.pep)S.pep--}
+  if(++S.oT>=O){S.oT=0;if(S.poo<4)S.poo++}
+  if(++S.sT>=120){S.sT=0;if(S.snk)S.snk--}
+  if(!S.hun){S.empty++;if(!baby&&S.empty%240===60)S.m++;if(S.empty>=960)return die("It starved.",t)}else S.empty=0;
+  if(S.poo>=4){S.mess++;if(S.mess===60&&!baby)S.m++;if(S.mess>=120&&!S.sick)S.sick=1}else S.mess=0;
+  if(S.sick){if(++S.sickM>=960)return die("It never got its medicine.",t)}else S.sickM=0;
+  if(t-S.born>MAX[stage()]*DAY)return die("It died of old age, well looked after.",t);
+  next(t)}
+function tick(){const now=Date.now();if(S.last>now)S.last=now;
+  if(!stage()||S.dead){S.last=now;return}
+  if(now-S.last>30*DAY)S.last=now-30*DAY;
+  while(now-S.last>=MIN&&!S.dead){S.last+=MIN;minute(S.last)}}
+
+// ---------- battle codes: 8 characters holding species, PWR, a random tag and a check ----------
+const AB="0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}h^=h>>>15;h=Math.imul(h,2246822519);h^=h>>>13;h=Math.imul(h,3266489917);return(h^h>>>16)>>>0};
+function pack(sp,p,tag){const d=sp*2**24+p*2**15+tag,c=hash("s"+d)&4095;let n=c*2**28+((d^(hash("m"+c)&0xfffffff))>>>0),o="";for(let i=0;i<8;i++){o=AB[n%32]+o;n=Math.floor(n/32)}return o}
+function tidy(s){return String(s).toUpperCase().replace(/O/g,"0").replace(/[IL]/g,"1").replace(/[^0-9A-Z]/g,"")}
+function unpack(s){if(s.length!==8)return null;let n=0;for(const ch of s){const i=AB.indexOf(ch);if(i<0)return null;n=n*32+i}
+  const c=Math.floor(n/2**28),d=((n%2**28)^(hash("m"+c)&0xfffffff))>>>0;if((hash("s"+d)&4095)!==c)return null;
+  const sp=d>>>24,p=(d>>>15)&511;return SP[sp]&&SP[sp][1]&&p?{sp,p,code:s}:null}
+const mine=()=>{if(!S.code){S.code=pack(S.sp,power(),Math.floor(Math.random()*32768));save()}return S.code};
+const show=c=>c.slice(0,4)+"-"+c.slice(4);
+// Same two codes in either order give the same winner on both phones.
+function duel(me,foe){const [a,b]=me.code<foe.code?[me,foe]:[foe,me],k=(x,y)=>(x.p*(beats(SP[x.sp][2],SP[y.sp][2])?5:4))**3;
+  const A=k(a,b),B=k(b,a),seed=hash(a.code+b.code),aWins=seed%100000*(A+B)<A*100000,win=(a===me)===aWins;
+  return{win,chance:Math.round(100*(a===me?A:B)/(A+B)),chk:show(pack(1,1+seed%500,seed>>>17)).slice(5),loser:hash("L"+seed)%3}}
+
+// ---------- screen ----------
+const cv=$("lcd"),cx=cv.getContext("2d"),W=64,HH=42;let fb=new Uint8Array(W*HH),f=0;
+const px=(x,y,v)=>{x|=0;y|=0;if(x>=0&&y>=0&&x<W&&y<HH)fb[y*W+x]=v};
+const box=(x,y,w,h,v)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)px(x+i,y+j,v)};
+function spr(sp,x,base,o={}){const a=SPR[sp],h=a.length;for(let j=0;j<h;j++)for(let i=0;i<20;i++){
+  let v=a[j][i];
+  if(!v){let l=0,r=0;for(let k=0;k<i;k++)l|=a[j][k];for(let k=i+1;k<20;k++)r|=a[j][k];if(!l||!r)continue}
+  if(o.inv)v=3-v;px(x+i,base-h+j+(o.squash&&j<h/2?1:0),v)}}
+const SMALL={poo:["..#...","..##..",".#++#.","#++++#","######"],z:["###","..#",".#.","###"],skull:[".###.","#.#.#","#####",".#.#."],grave:["..####..",".#++++#.","#++##++#","#+####+#","#++##++#","#++##++#","#++++++#","########"]};
+const bit=(n,x,y)=>SMALL[n].forEach((r,j)=>[...r].forEach((c,i)=>c!=="."&&px(x+i,y+j,c==="#"?3:2)));
+function flush(){const c=["","#9fb077","#64754a","#1b2417"];cx.fillStyle="#b7c78f";cx.fillRect(0,0,640,420);for(let i=0;i<fb.length;i++)if(fb[i]){cx.fillStyle=c[fb[i]];cx.fillRect(i%W*10,(i/W|0)*10,9.4,9.4)}}
+const HEAP=[2,3,3,5,7,7,8,6,6,9,11,11,10,8,8,5,4,4,3,2,2,3,3,2,2,2,3,5,5,4,3,3,2,2,4,6,6,7,7,5,5,8,10,12,12,13,11,11,9,9,7,7,8,8,6,5,5,3,3,4,4,3,2,2];
+function draw(){f++;fb.fill(0);const G=38;
+  if(anim){fightFrame(G);flush();return}
+  const slp=asleep();
+  HEAP.forEach((h,x)=>box(x,G-h,1,h,1));box(0,G,W,1,3);for(let x=0;x<W;x+=4)px(x+1,G+2,2);
+  if(S.dead){bit("grave",28,G-8);bit("skull",12+(f>>1)%3,8)}
+  else if(!stage()){const j=S.crack&&f%8<4?1:0;spr(0,22+j,G);for(let i=0;i<S.crack*3;i++)px(27+j+i%9,G-10-(i%2)+(i/9|0)*2,3)}
+  else{let x=22;if(!slp&&!S.sick)x=22+Math.round(Math.sin(f/7)*9)-(S.poo?5:0);
+    if(flash>0){flash--;if(flash%2)box(0,0,W,G,3)}
+    spr(S.sp,x,G-(slp||S.sick||f%4>1?0:1),{squash:slp&&f%6<3,inv:flash%2===1});
+    if(slp){box(x+23,G-20-(f>>2)%3,0,0,0);bit("z",Math.min(58,x+22),G-22-(f>>2)%3);bit("z",Math.min(60,x+27),G-28-(f>>2)%3)}
+    if(S.sick)bit("skull",x+21,G-24+(f%6<3?1:0));
+    for(let i=0;i<S.poo;i++)bit("poo",57-i%2*8,G-5-(i>1?6:0)+(i>1?0:0));
+    if(!S.lite)for(let i=0;i<fb.length;i++)fb[i]=3-fb[i]>1?3:fb[i]===3?1:2}
+  flush()}
+function fightFrame(G){const a=anim,t=a.t++,R=10,n=t/R|0,q=t%R;box(0,G,W,1,3);
+  if(n>=a.hits.length){const e=t-a.hits.length*R,l=a.win?"foe":"me";spr(a.me,5,G-(a.win&&e%4<2?3:0),{inv:l==="me"&&e%2});if(!(l==="foe"&&e>6))spr(a.foe,39,G-(!a.win&&e%4<2?3:0),{inv:l==="foe"&&e%2});
+    if(e>12){anim=null;a.done()}return}
+  const [who,hit]=a.hits[n],L=who===0,struck=hit&&q>6;
+  spr(a.me,5+(L&&q<2?3:0),G-(!L&&!hit&&q>5?6:0),{inv:!L&&struck&&q%2});
+  spr(a.foe,39-(!L&&q<2?3:0),G-(L&&!hit&&q>5?6:0),{inv:L&&struck&&q%2});
+  if(q>1&&q<8){const x=L?22+q*4:38-q*4;box(x,G-12,4,4,3);box(x+1,G-11,2,2,1);px(L?x-2:x+5,G-11,3);px(L?x-4:x+7,G-10,3)}
+  a.hp.forEach((h,i)=>{for(let k=0;k<3;k++)box(i?56-k*5:4+k*5,4,4,3,k<h?3:1)});
+  if(struck&&q===8)a.hp[L?1:0]--}
+
+// ---------- interface ----------
+const pips=(id,n)=>{$(id).innerHTML=[0,1,2,3].map(i=>`<i class="${i<n?"on":""}"></i>`).join("");$(id).setAttribute("role","img");$(id).setAttribute("aria-label",n+" of 4")};
+const dur=ms=>ms<HOUR?Math.max(1,Math.floor(ms/MIN))+" min":ms<2*DAY?Math.floor(ms/HOUR)+" hours":Math.floor(ms/DAY)+" days";
+function mood(){if(anim)return"Fight!";if(S.dead)return S.why+" It lived "+dur(S.dead-S.born)+".";
+  if(!stage())return S.crack?"Something's scratching. Keep tapping.":"An egg made of junk. Tap it.";
+  if(note)return note;const n=SP[S.sp][0];
+  if(S.sick)return n+" is sick. It needs medicine.";if(asleep())return S.lite?n+" is trying to sleep. Hit the lights.":n+" is asleep.";
+  if(!S.hun)return n+" is starving.";if(S.poo>1)return n+" would like you to deal with that.";if(!S.pep)return n+" is worn out. A snack would help.";
+  if(!S.lite)return"It's awake in the dark.";if(S.hun<3)return n+" is getting hungry.";return n+" is doing fine."}
+function ui(){const st=stage(),live=st&&!S.dead;$("msg").textContent=mood();pips("hun",live?S.hun:0);pips("pep",live?S.pep:0);$("pwr").textContent=live?power():"–";
+  $("gen").textContent=live?SP[S.sp][0]+", gen "+S.gen:"Gen "+S.gen;$("keys").hidden=!live;$("big").hidden=!!live;$("big").textContent=S.dead?"Start the next egg":"Tap the egg";
+  const z=live&&asleep();for(const k of["kFeed","kSnack","kTrain"])$(k).disabled=z||!!anim;$("kFight").disabled=!!anim;$("kHeal").disabled=!S.sick;$("kClean").disabled=!S.poo;
+  $("kHeal").className=S.sick?"hot":"";$("kClean").className=S.poo>1?"hot":"";$("kFeed").className=S.hun<2?"hot":"";$("kLight").className=z&&S.lite?"hot":""}
+let dexKey="";
+function dex(){const k=S.dex.join();if(k===dexKey)return;dexKey=k;$("dex").innerHTML=SP.map((s,i)=>i?`<div><canvas width="80" height="80" data-i="${i}"></canvas>${S.dex.includes(i)?`${s[0]}<small>${STAGE[s[1]]}, ${TYPE[s[2]]}</small>`:`Unknown<small>${STAGE[s[1]]}</small>`}</div>`:"").join("");
+  $("dex").querySelectorAll("canvas").forEach(c=>{const g=c.getContext("2d"),a=SPR[+c.dataset.i],known=S.dex.includes(+c.dataset.i);a.forEach((r,j)=>r.forEach((v,x)=>{if(!v)return;g.fillStyle=known?["","#9fb077","#64754a","#1b2417"][v]:"#8fa168";g.fillRect(x*4,(20-a.length+j)*4,4,4)}))})}
+let noteT=0;const say=t=>{note=t;clearTimeout(noteT);noteT=setTimeout(()=>{note="";ui()},3500);after()};
+const after=()=>{save();ui();dex()};
+const act=fn=>()=>{tick();if(anim)return;if(!stage()||S.dead)return after();fn();after()};
+function tapEgg(){if(S.dead){const b=Math.min(20,S.bonus/2+Math.min(S.eff,CAP[stage()])/5|0),d=S.dex,bed=S.bed,u=S.used;S=clean(S.gen+1,b);S.dex=d;S.bed=bed;S.used=u;note=""}
+  else if(!stage()){if(++S.crack>=6){const t=Date.now();S.born=S.last=t;become(1,t);say("It's a Blip! Feed it and train it. It grows up in 30 minutes.");return}}after()}
+$("big").onclick=tapEgg;cv.onclick=()=>{if(!stage()&&!S.dead)tapEgg()};
+$("kFeed").onclick=act(()=>{if(S.hun>3)return say("It's stuffed.");S.hun++;S.hT=0;say("Crunch. That used to be a toaster.")});
+$("kSnack").onclick=act(()=>{if(S.pep>3)return say("It's already bouncing off the walls.");S.pep++;S.pT=0;if(++S.snk>5&&!S.sick){S.sick=1;say("Too many snacks. Now it's sick.")}else say(S.snk>3?"Easy. Much more and it'll get sick.":"It licked a nine-volt. Pep up.")});
+$("kClean").onclick=act(()=>{S.poo=0;S.oT=0;say("All clean.")});
+$("kHeal").onclick=act(()=>{S.sick=0;S.sickM=0;S.snk=0;if(S.poo>3)S.mess=0;say("All patched up.")});
+$("kLight").onclick=act(()=>{S.lite=S.lite?0:1;say(S.lite?"Lights on.":"Lights off. They come back on by themselves in the morning.")});
+document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+// training
+let tr=null;const lay=()=>{tr.z=10+Math.random()*60;tr.w=22-tr.n*4;$("zone").style.cssText=`left:${tr.z}%;width:${tr.w}%`;$("core").style.cssText=`left:${tr.z+tr.w/2-3}%;width:6%`};
+$("kTrain").onclick=act(()=>{if(S.sick)return say("Not while it's sick.");if(!S.pep)return say("No pep left. Try a snack or a rest.");S.pep--;tr={n:0,sum:0,t0:performance.now(),pos:0};$("tTxt").textContent="Hit when the needle is in the yellow. Red counts double. Three tries.";$("bHit").textContent="Hit";$("bHit").disabled=false;lay();$("dTrain").showModal();requestAnimationFrame(spin)});
+function spin(t){if(!tr||tr.over)return;const p=((t-tr.t0)/(1100-tr.n*180))%2;tr.pos=100*Math.max(0,p>1?2-p:p);$("needle").style.left=tr.pos+"%";requestAnimationFrame(spin)}
+$("bHit").onclick=()=>{if(!tr)return;if(tr.over){$("dTrain").close();return}const d=Math.abs(tr.pos-tr.z-tr.w/2),g=d<=3.5?2:d<=tr.w/2+.5?1:0;tr.sum+=g;tr.n++;$("tTxt").textContent=["Missed.","Good hit.","Dead centre."][g]+" "+(3-tr.n)+" left.";
+  if(tr.n>2){tr.over=1;const e=Math.ceil(tr.sum/2),was=power();S.eff+=e;S.sEff+=e;const up=power()-was;$("tTxt").textContent=!e?"Nothing landed. No gain this time.":up?`Session over. PWR up ${up}.`:"Good session, but PWR is maxed until it evolves.";$("bHit").textContent="Done";after()}else lay()};
+$("dTrain").onclose=()=>{tr=null;after()};
+// stats
+$("bed").innerHTML=Array.from({length:24},(_,h)=>`<option value="${h}">${h%12||12} ${h<12?"am":"pm"}</option>`).join("");
+$("bed").onchange=e=>{tick();S.bed=+e.target.value;S.glare=0;after()};
+$("kStats").onclick=()=>{tick();const s=SP[S.sp];$("hS").textContent=s[0];$("sList").innerHTML=[["Stage",STAGE[s[1]]],["Type",TYPE[s[2]]],["PWR",power()],["Age",dur(Date.now()-S.born)],["Trained this stage",S.sEff],["Care mistakes this stage",S.m],["Record this stage",S.w+" of "+S.b+" won"],["Lifetime record",S.tw+" of "+S.tb+" won"],["PWR from past pets",S.bonus]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("");$("bed").value=S.bed;$("dStats").showModal()};
+// fights
+function fightUI(){const c=mine(),me=unpack(c),old=me.sp!==S.sp||me.p!==power();$("myCode").textContent=show(c);$("stale").hidden=$("bFresh").hidden=!old;$("stale").textContent=`This code still says ${SP[me.sp][0]}, PWR ${me.p}. Update it only if they haven't used it yet.`;$("bCode").textContent="Copy code"}
+$("kFight").onclick=act(()=>{$("fErr").textContent="";fightUI();$("dFight").showModal()});
+$("bFresh").onclick=()=>{S.code="";fightUI()};
+async function copy(t,b,el){try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch(e){b.textContent="Press and hold to copy";if(el.select)el.select();else getSelection().selectAllChildren(el)}}
+$("bCode").onclick=e=>copy(show(mine()),e.target,$("myCode"));
+$("rival").onkeydown=e=>{if(e.key==="Enter")$("bGo").click()};
+$("bGo").onclick=()=>{tick();const c=tidy($("rival").value),foe=unpack(c);let er="";
+  if(S.dead)er="It died before the fight started.";else if(!foe)er="That code doesn't check out. Look for a typo.";else if(c===mine())er="That's your own code.";else if(S.used.includes(c))er="You already fought that one. Ask for a new code.";
+  $("fErr").textContent=er;if(er)return;$("rival").value="";S.used.push(c);S.used=S.used.slice(-60);begin(unpack(mine()),foe,true)};
+$("bSpar").onclick=()=>{tick();if(S.dead||asleep())return $("fErr").textContent="It's in no state to spar right now.";if(S.sick)return $("fErr").textContent="Not while it's sick.";if(!S.pep)return $("fErr").textContent="No pep left. Give it a snack first.";
+  const p=power(),c=SP.map((s,i)=>i).filter(i=>SP[i][1]===stage()),sp=c[Math.random()*c.length|0];
+  const tag=()=>Math.random()*32768|0;begin(unpack(pack(S.sp,p,tag())),unpack(pack(sp,Math.max(1,Math.round(p*(.7+Math.random()*.4))),tag())),false)};
+function begin(me,foe,friend){const r=duel(me,foe),old=me.code;$("dFight").close();
+  S.tb++;S.b++;if(r.win){S.tw++;S.w++;S.eff++}if(S.pep)S.pep--;const hurt=!r.win&&r.loser===0&&!S.sick;if(hurt)S.sick=1;if(friend)S.code="";
+  if(!S.dex.includes(foe.sp))S.dex.push(foe.sp);
+  const w=r.win?0:1,hits=[];for(let i=0;i<r.loser;i++)hits.push([w,1],[1-w,1]);hits.push([1-w,0],[w,1]);while(hits.filter(h=>h[0]===w&&h[1]).length<3)hits.push([w,1]);
+  save();anim={me:me.sp,foe:foe.sp,hits,hp:[3,3],win:r.win,t:0,done(){
+    $("hR").textContent=r.win?"You won":"You lost";$("rA").textContent=me.p;$("rB").textContent=foe.p;$("nA").textContent="Your "+SP[me.sp][0];$("nB").textContent=(friend?"Their ":"Stray ")+SP[foe.sp][0];
+    const ta=SP[me.sp][2],tb=SP[foe.sp][2],edge=beats(ta,tb)?`${TYPE[ta]} beats ${TYPE[tb]}, so you had the edge. `:beats(tb,ta)?`${TYPE[tb]} beats ${TYPE[ta]}, so they had the edge. `:"";
+    $("rTxt").textContent=edge+`Your odds were ${r.chance}%.`+(hurt?" It got hurt and needs medicine.":"");$("rFriend").hidden=!friend;$("rChk").textContent=r.chk;$("rOld").textContent=show(old);after();$("dRes").showModal()}};
+  scrollTo({top:0});ui()}
+// backup
+$("bCopy").onclick=e=>{tick();const t=btoa(JSON.stringify(S));$("save").value=t;copy(t,e.target,$("save"));setTimeout(()=>e.target.textContent="Copy save",2500)};
+let sure=0;$("bLoad").onclick=e=>{let o=null;try{o=adopt(JSON.parse(atob($("save").value.trim())))}catch(_){}
+  if(!o){$("saveMsg").textContent="That isn't a full save. Paste the whole thing.";return}
+  if(!sure){sure=1;e.target.textContent="Replace my pet";$("saveMsg").textContent="This overwrites the pet on this phone. Tap again to do it.";setTimeout(()=>{sure=0;e.target.textContent="Load save"},6000);return}
+  sure=0;e.target.textContent="Load save";S=o;tick();after();$("saveMsg").textContent="Loaded."};
+// run
+function boot(h){try{const o=adopt(JSON.parse(localStorage.getItem(KEY)));if(o)S=o;else if(h&&h.S)S=adopt(h.S)||S}catch(e){if(h&&h.S)S=adopt(h.S)||S}
+  if(h&&h.r)$("rival").value=h.r;tick();if(note)setTimeout(()=>{note="";ui()},6000);after();draw();
+  setInterval(()=>{if(!document.hidden)draw()},140);setInterval(()=>{tick();after()},5000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick();after()}})}
+const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({S,r:$("rival").value}));
+if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
+if(location.hash==="#selftest")window.T={SPR,SP,pack,unpack,duel,tidy,minute,power,get S(){return S},set S(v){S=v},clean,become,after,draw,adopt};
+}
+</script></body></html>
