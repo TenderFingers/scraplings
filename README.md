@@ -6,9 +6,11 @@ A virtual pet game about little monsters hatched from junk electronics. Raise on
 
 ## Fighting a friend
 
-1. Both players tap **Fight**. Each phone shows an 8-character code.
-2. Type in each other's code.
-3. Both phones compare PWR and type, then play out the same fight.
+1. Turn on cloud save, tap **Fight**, and link up once with a friend code.
+2. Tap **Challenge**. Your PWR locks in when you send it.
+3. They have 24 hours to accept, and can train until they do. Both phones then play the same fight.
+
+**Fight by code** works without the server: both players type in each other's 8-character code.
 
 Spark beats Sludge, Sludge beats Rust, Rust beats Spark.
 

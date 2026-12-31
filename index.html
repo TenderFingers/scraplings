@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Scraplings</title>
-<meta name="claude:search" content="A virtual pet game about little monsters hatched from junk electronics. Feed, train and clean up after one in real time, watch it evolve down different paths, then battle a friend by swapping eight-character codes between phones. Looks like a red plastic handheld toy with a green pixel screen. Also known as a V-Pet, digital pet, or monster-raising game.">
+<meta name="claude:search" content="A virtual pet game about little monsters hatched from junk electronics. Feed, train and clean up after one in real time, watch it evolve down different paths, then battle a linked friend by sending a challenge, or by swapping eight-character codes between phones. Looks like a red plastic handheld toy with a green pixel screen. Also known as a V-Pet, digital pet, or monster-raising game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#c93519">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/180.png">
@@ -74,9 +74,10 @@ textarea{width:100%;min-height:76px;font-size:16px;background:var(--pale);color:
 <div id="dex"></div>
 <div class="cols">
 <div><h2>Fight a friend</h2><ul>
-<li>Both of you tap Fight. Each phone shows a code.</li>
-<li>Swap codes out loud or by text, and type in each other's.</li>
-<li>Both phones compare PWR and type, then play out the same fight.</li>
+<li>Turn on cloud save, tap Fight, and link up once with a friend code.</li>
+<li>Challenge them whenever you like. Your PWR locks in when you send it.</li>
+<li>They have 24 hours to answer, and can train until they accept.</li>
+<li>No signal, or feeling old school? "Fight by code" still works. Type in each other's codes.</li>
 <li>Spark beats Sludge, Sludge beats Rust, Rust beats Spark. The edge is worth 25% PWR.</li></ul></div>
 <div><h2>Keep it alive</h2><ul>
 <li>Time runs while the game is closed, except while it sleeps.</li>
@@ -110,6 +111,11 @@ dialog button.alt{background:#fff}
 .code{font:700 34px/1.1 ui-monospace,Menlo,Consolas,monospace;text-align:center;background:var(--lcd);color:var(--ink);border-radius:10px;padding:14px 4px;margin:4px 0 12px;user-select:all;-webkit-user-select:all}
 #rival{width:100%;font:700 24px/1 ui-monospace,Menlo,Consolas,monospace;text-align:center;text-transform:uppercase;background:#fff;color:#2b1503;border:2px solid #b08a72;margin:4px 0 10px}
 dialog label{font-weight:700}.full{width:100%;margin-top:10px}
+details{border-top:2px solid #d9b99f;padding:4px 0}summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}summary::after{content:"+";margin-left:auto;font-size:24px}[open]>summary::after{content:"\2013"}summary::-webkit-details-marker{display:none}
+.pal button.alt{background:var(--pale)}
+.pal{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px}.pal b{font-size:18px}.pal p{margin:4px 0 12px}.pal .row button{flex:1}.pal .link{background:none;box-shadow:none;color:#7a3320;text-decoration:underline;flex:0 1 auto!important;padding:10px 6px}
+#pName,#pCode{width:100%;background:#fff;color:#2b1503;border:2px solid #b08a72;margin:0 0 12px}#dLink p{margin:0 0 6px}#dLink .code{font-size:26px;margin-bottom:10px}
+.err:empty{display:none}
 .err{color:#a01c05;font-weight:500;min-height:24px;margin:8px 0 0}
 #track{position:relative;height:54px;border-radius:10px;background:#d9b99f;overflow:hidden;margin:14px 0}
 #zone,#core{position:absolute;top:0;bottom:0}#zone{background:var(--key)}#core{background:var(--red)}
@@ -120,11 +126,19 @@ select{width:100%;background:#fff;color:#2b1503;border:2px solid #b08a72}
 .vs b{font:400 34px/1 "Bowlby One",Impact,sans-serif;display:block}
 </style>
 <dialog id="dFight" aria-labelledby="hF"><h2 id="hF">Fight</h2>
-<label for="myCode">Your code</label><div class="code" id="myCode"></div>
+<div id="pals"></div><p class="err" id="pErr" role="alert"></p>
+<div id="needC"><p>Turn on cloud save to challenge a friend with one tap. Your recovery code will be under "Save and alerts".</p><button id="bNeed" class="full" style="margin:0 0 14px">Turn on cloud save</button></div>
+<details id="dLink"><summary>Link a friend</summary>
+<p><label for="pName">Your name</label></p><input id="pName" maxlength="14" autocomplete="off" placeholder="What your friend sees">
+<p>Your friend code. It's safe to share.</p><div class="code small" id="fCode"></div><button id="bFc" class="alt">Copy friend code</button>
+<p style="margin-top:14px"><label for="pCode">Their friend code</label></p><input id="pCode" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="bLink" class="full" style="margin:0">Link up</button>
+<p style="margin-top:10px">Only one of you needs to do this.</p></details>
+<details id="dCode"><summary>Fight by code</summary><label for="myCode">Your code</label><div class="code" id="myCode"></div>
 <div class="row"><button id="bCode" class="alt">Copy code</button><button id="bFresh" class="alt" hidden>Update code</button></div>
 <p id="stale" style="margin:10px 0 0" hidden></p>
 <p style="margin:16px 0 0"><label for="rival">Their code</label></p><input id="rival" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false">
-<button id="bGo" class="full" style="margin-top:0">Connect</button><p class="err" id="fErr" role="alert"></p>
+<button id="bGo" class="full" style="margin-top:0">Connect</button><p class="err" id="fErr" role="alert"></p></details>
+<p class="err" id="sErr" role="alert"></p>
 <button id="bSpar" class="alt full">Spar with a stray (1 pep)</button><button class="alt full" data-x>Close</button></dialog>
 <dialog id="dRes" aria-labelledby="hR"><h2 id="hR"></h2><div class="vs"><div><b id="rA"></b><span id="nA"></span></div><span>vs</span><div><b id="rB"></b><span id="nB"></span></div></div>
 <p id="rTxt"></p><div id="rFriend"><p>Match check <b id="rChk"></b>. It should be the same on both phones.</p><p>If they haven't entered your code yet, it was <b id="rOld"></b>.</p></div><button class="full" data-x>Done</button></dialog>
@@ -396,6 +410,7 @@ const MIN=6e4,HOUR=36e5,DAY=864e5;
 
 // ---------- state ----------
 const KEY="scraplings1",clean=(gen=1,bonus=0)=>({v:1,sp:0,crack:0,born:0,since:0,last:Date.now(),hun:3,pep:3,poo:0,sick:0,lite:1,m:0,eff:0,sEff:0,b:0,w:0,tb:0,tw:0,gen,bonus,bed:23,hT:0,pT:0,oT:0,empty:0,sickM:0,mess:0,glare:0,snk:0,sT:0,dead:0,why:"",code:"",used:[],dex:[0]});
+let mail={fc:"",name:"",friends:[],in:[],out:[],fights:[]};const palName=fc=>(mail.friends.find(f=>f.fc===fc)||{}).name||"Your friend";
 let S=clean(),canSave=true,note="",flash=0,anim=null;
 function adopt(o){ // accept only known fields of the right kind
   if(!o||o.v!==1||!SP[o.sp])return null;const n=clean();
@@ -445,8 +460,8 @@ function unpack(s){if(s.length!==8)return null;let n=0;for(const ch of s){const 
 const mine=()=>{if(!S.code){S.code=pack(S.sp,power(),Math.floor(Math.random()*32768));save()}return S.code};
 const show=c=>c.slice(0,4)+"-"+c.slice(4);
 // Same two codes in either order give the same winner on both phones.
-function duel(me,foe){const [a,b]=me.code<foe.code?[me,foe]:[foe,me],k=(x,y)=>(x.p*(beats(SP[x.sp][2],SP[y.sp][2])?5:4))**3;
-  const A=k(a,b),B=k(b,a),seed=hash(a.code+b.code),aWins=seed%100000*(A+B)<A*100000,win=(a===me)===aWins;
+function duel(me,foe,salt=""){const [a,b]=me.code<foe.code?[me,foe]:[foe,me],k=(x,y)=>(x.p*(beats(SP[x.sp][2],SP[y.sp][2])?5:4))**3;
+  const A=k(a,b),B=k(b,a),seed=hash(a.code+b.code+salt),aWins=seed%100000*(A+B)<A*100000,win=(a===me)===aWins;
   return{win,chance:Math.round(100*(a===me?A:B)/(A+B)),chk:show(pack(1,1+seed%500,seed>>>17)).slice(5),loser:hash("L"+seed)%3}}
 
 // ---------- screen ----------
@@ -490,14 +505,14 @@ const pips=(id,n)=>{$(id).innerHTML=[0,1,2,3].map(i=>`<i class="${i<n?"on":""}">
 const dur=ms=>ms<HOUR?Math.max(1,Math.floor(ms/MIN))+" min":ms<2*DAY?Math.floor(ms/HOUR)+" hours":Math.floor(ms/DAY)+" days";
 function mood(){if(anim)return"Fight!";if(S.dead)return S.why+" It lived "+dur(S.dead-S.born)+".";
   if(!stage())return S.crack?"Something's scratching. Keep tapping.":"An egg made of junk. Tap it.";
-  if(note)return note;const n=SP[S.sp][0];
+  if(note)return note;const n=SP[S.sp][0];if(mail.in.length)return palName(mail.in[0].fc)+" wants a fight.";
   if(S.sick)return n+" is sick. It needs medicine.";if(asleep())return S.lite?n+" is trying to sleep. Hit the lights.":n+" is asleep.";
   if(!S.hun)return n+" is starving.";if(S.poo>1)return n+" would like you to deal with that.";if(!S.pep)return n+" is worn out. A snack would help.";
   if(!S.lite)return"It's awake in the dark.";if(S.hun<3)return n+" is getting hungry.";return n+" is doing fine."}
 function ui(){const st=stage(),live=st&&!S.dead;$("msg").textContent=mood();pips("hun",live?S.hun:0);pips("pep",live?S.pep:0);$("pwr").textContent=live?power():"–";
   $("gen").textContent=live?SP[S.sp][0]+", gen "+S.gen:"Gen "+S.gen;$("keys").hidden=!live;$("big").hidden=!!live;$("big").textContent=S.dead?"Start the next egg":"Tap the egg";
   const z=live&&asleep();for(const k of["kFeed","kSnack","kTrain"])$(k).disabled=z||!!anim;$("kFight").disabled=!!anim;$("kHeal").disabled=!S.sick;$("kClean").disabled=!S.poo;
-  $("kHeal").className=S.sick?"hot":"";$("kClean").className=S.poo>1?"hot":"";$("kFeed").className=S.hun<2?"hot":"";$("kLight").className=z&&S.lite?"hot":""}
+  $("kHeal").className=S.sick?"hot":"";$("kClean").className=S.poo>1?"hot":"";$("kFeed").className=S.hun<2?"hot":"";$("kLight").className=z&&S.lite?"hot":"";$("kFight").className=mail.in.length?"hot":""}
 let dexKey="";
 function dex(){const k=S.dex.join();if(k===dexKey)return;dexKey=k;$("dex").innerHTML=SP.map((s,i)=>i?`<div><canvas width="80" height="80" data-i="${i}"></canvas>${S.dex.includes(i)?`${s[0]}<small>${STAGE[s[1]]}, ${TYPE[s[2]]}</small>`:`Unknown<small>${STAGE[s[1]]}</small>`}</div>`:"").join("");
   $("dex").querySelectorAll("canvas").forEach(c=>{const g=c.getContext("2d"),a=SPR[+c.dataset.i],known=S.dex.includes(+c.dataset.i);a.forEach((r,j)=>r.forEach((v,x)=>{if(!v)return;g.fillStyle=known?["","#9fb077","#64754a","#1b2417"][v]:"#8fa168";g.fillRect(x*4,(20-a.length+j)*4,4,4)}))})}
@@ -526,7 +541,7 @@ $("bed").onchange=e=>{tick();S.bed=+e.target.value;S.glare=0;after();touch()};
 $("kStats").onclick=()=>{tick();const s=SP[S.sp];$("hS").textContent=s[0];$("sList").innerHTML=[["Stage",STAGE[s[1]]],["Type",TYPE[s[2]]],["PWR",power()],["Age",dur(Date.now()-S.born)],["Trained this stage",S.sEff],["Care mistakes this stage",S.m],["Record this stage",S.w+" of "+S.b+" won"],["Lifetime record",S.tw+" of "+S.tb+" won"],["PWR from past pets",S.bonus]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("");$("bed").value=S.bed;$("dStats").showModal()};
 // fights
 function fightUI(){const c=mine(),me=unpack(c),old=me.sp!==S.sp||me.p!==power();$("myCode").textContent=show(c);$("stale").hidden=$("bFresh").hidden=!old;$("stale").textContent=`This code still says ${SP[me.sp][0]}, PWR ${me.p}. Update it only if they haven't used it yet.`;$("bCode").textContent="Copy code"}
-$("kFight").onclick=act(()=>{$("fErr").textContent="";fightUI();$("dFight").showModal()});
+$("kFight").onclick=act(()=>{for(const i of["fErr","pErr","sErr"])$(i).textContent="";const linked=API&&C.on;fightUI();palUI();$("dLink").open=!!linked&&!mail.friends.length;$("dCode").open=!linked;$("dFight").showModal();mailbox()});
 $("bFresh").onclick=()=>{S.code="";fightUI();touch()};
 async function copy(t,b,el){try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch(e){b.textContent="Press and hold to copy";if(el.select)el.select();else getSelection().selectAllChildren(el)}}
 $("bCode").onclick=e=>copy(show(mine()),e.target,$("myCode"));
@@ -534,15 +549,16 @@ $("rival").onkeydown=e=>{if(e.key==="Enter")$("bGo").click()};
 $("bGo").onclick=()=>{tick();const c=tidy($("rival").value),foe=unpack(c);let er="";
   if(S.dead)er="It died before the fight started.";else if(!foe)er="That code doesn't check out. Look for a typo.";else if(c===mine())er="That's your own code.";else if(S.used.includes(c))er="You already fought that one. Ask for a new code.";
   $("fErr").textContent=er;if(er)return;$("rival").value="";S.used.push(c);S.used=S.used.slice(-60);begin(unpack(mine()),foe,true)};
-$("bSpar").onclick=()=>{tick();if(S.dead||asleep())return $("fErr").textContent="It's in no state to spar right now.";if(S.sick)return $("fErr").textContent="Not while it's sick.";if(!S.pep)return $("fErr").textContent="No pep left. Give it a snack first.";
+$("bSpar").onclick=()=>{tick();if(S.dead||asleep())return $("sErr").textContent="It's in no state to spar right now.";if(S.sick)return $("sErr").textContent="Not while it's sick.";if(!S.pep)return $("sErr").textContent="No pep left. Give it a snack first.";
   const p=power(),c=SP.map((s,i)=>i).filter(i=>SP[i][1]===stage()),sp=c[Math.random()*c.length|0];
   const tag=()=>Math.random()*32768|0;begin(unpack(pack(S.sp,p,tag())),unpack(pack(sp,Math.max(1,Math.round(p*(.7+Math.random()*.4))),tag())),false)};
-function begin(me,foe,friend){const r=duel(me,foe),old=me.code;$("dFight").close();
-  S.tb++;S.b++;if(r.win){S.tw++;S.w++;S.eff++}if(S.pep)S.pep--;const hurt=!r.win&&r.loser===0&&!S.sick;if(hurt)S.sick=1;if(friend)S.code="";
+function begin(me,foe,friend,link){const r=duel(me,foe,link?link.seed:""),old=me.code;$("dFight").close();let hurt=false;
+  if(link)S.used=[...S.used,link.id].slice(-60);
+  if(!link||link.apply){S.tb++;S.b++;if(r.win){S.tw++;S.w++;S.eff++}if(S.pep)S.pep--;hurt=!r.win&&r.loser===0&&!S.sick;if(hurt)S.sick=1}if(friend)S.code="";
   if(!S.dex.includes(foe.sp))S.dex.push(foe.sp);
   const w=r.win?0:1,hits=[];for(let i=0;i<r.loser;i++)hits.push([w,1],[1-w,1]);hits.push([1-w,0],[w,1]);while(hits.filter(h=>h[0]===w&&h[1]).length<3)hits.push([w,1]);
   save();touch();anim={me:me.sp,foe:foe.sp,hits,hp:[3,3],win:r.win,t:0,done(){
-    $("hR").textContent=r.win?"You won":"You lost";$("rA").textContent=me.p;$("rB").textContent=foe.p;$("nA").textContent="Your "+SP[me.sp][0];$("nB").textContent=(friend?"Their ":"Stray ")+SP[foe.sp][0];
+    $("hR").textContent=r.win?"You won":"You lost";$("rA").textContent=me.p;$("rB").textContent=foe.p;$("nA").textContent="Your "+SP[me.sp][0];$("nB").textContent=(link?palName(link.fc)+"'s ":friend?"Their ":"Stray ")+SP[foe.sp][0];
     const ta=SP[me.sp][2],tb=SP[foe.sp][2],edge=beats(ta,tb)?`${TYPE[ta]} beats ${TYPE[tb]}, so you had the edge. `:beats(tb,ta)?`${TYPE[tb]} beats ${TYPE[ta]}, so they had the edge. `:"";
     $("rTxt").textContent=edge+`Your odds were ${r.chance}%.`+(hurt?" It got hurt and needs medicine.":"");$("rFriend").hidden=!friend;$("rChk").textContent=r.chk;$("rOld").textContent=show(old);after();$("dRes").showModal()}};
   scrollTo({top:0});ui()}
@@ -552,6 +568,34 @@ let sure=0;$("bLoad").onclick=e=>{let o=null;try{o=adopt(JSON.parse(atob($("save
   if(!o){$("saveMsg").textContent="That isn't a full save. Paste the whole thing.";return}
   if(!sure){sure=1;e.target.textContent="Replace my pet";$("saveMsg").textContent="This overwrites the pet on this phone. Tap again to do it.";setTimeout(()=>{sure=0;e.target.textContent="Load save"},6000);return}
   sure=0;e.target.textContent="Load save";S=o;tick();after();touch();$("saveMsg").textContent="Loaded."};
+// ---------- linked friends ----------
+const LINK=()=>API&&C.on;let mBusy=0;
+async function post(b){const r=await fetch(API+"/mail",{method:b?"POST":"GET",headers:{"x-pet":C.id,"content-type":"application/json"},body:b&&JSON.stringify(b)}),d=await r.json();if(!r.ok)throw Error(r.status===409?d.error:"Your pet isn't saved online yet. Try again in a moment.");mail=d;ui();palUI();playFights();return d}
+async function mailbox(){if(!LINK()||mBusy)return;mBusy=1;const id=C.id;try{await post();const seen=mail.fights.filter(f=>S.used.includes(f.id)).map(f=>f.id);if(seen.length&&!C.dirty&&C.id===id)await post({op:"ack",ids:seen})}catch(e){}mBusy=0}
+async function mailDo(b,el){$("pErr").textContent="";if(el)el.disabled=true;try{await post(b);return true}catch(e){$("pErr").textContent=e instanceof TypeError?"Can't reach the server. Try again in a minute.":e.message;return false}finally{if(el)el.disabled=false}}
+const left=t=>{const h=(t-Date.now())/HOUR;return h>=1.5?Math.round(h)+" hours":h>=1?"1 hour":Math.max(1,Math.round(h*60))+" min"};
+let palKey="";
+function palUI(){const on=LINK();$("needC").hidden=!API||!!C.on;$("dLink").hidden=!on;$("fCode").textContent=mail.fc?show(mail.fc):"Loading";if(document.activeElement!==$("pName"))$("pName").value=mail.name;
+  const list=on?mail.friends:[],k=JSON.stringify([list,mail.in,mail.out,Math.floor(Date.now()/6e4),power()]);if(k===palKey)return;palKey=k;
+  $("pals").replaceChildren(...list.map(f=>{const el=document.createElement("div"),b=document.createElement("b"),p=document.createElement("p"),row=document.createElement("div");el.className="pal";row.className="row";b.textContent=f.name||"Your friend";
+    const btn=(t,cls,fn)=>{const x=document.createElement("button");x.textContent=t;x.className=cls;x.onclick=()=>fn(x);row.append(x)};
+    const inn=mail.in.find(c=>c.fc===f.fc),out=mail.out.find(c=>c.fc===f.fc),them=inn&&unpack(inn.code),mineP=out&&unpack(out.code);
+    if(them){p.textContent=`Sent a ${SP[them.sp][0]}, locked in at PWR ${them.p}. You're at ${power()} now, and yours locks when you accept. ${left(inn.exp)} left.`;
+      btn("Accept","",x=>{tick();if(!stage()||S.dead)return;mailDo({op:"accept",id:inn.id,fc:f.fc,code:lock(),born:S.born},x)});btn("Decline","alt",x=>mailDo({op:"decline",fc:f.fc},x))}
+    else if(mineP&&out.status==="sent"){p.textContent=`Waiting for an answer. You're locked in at PWR ${mineP.p}. ${left(out.exp)} left.`;btn("Call it off","alt",x=>mailDo({op:"cancel",fc:f.fc},x))}
+    else{p.textContent=out&&out.status==="declined"?"Turned down your last challenge.":out&&out.status==="expired"?"Never answered your last challenge.":`Send ${SP[S.sp][0]} at PWR ${power()}. That locks in until they answer.`;
+      btn("Challenge","",x=>{tick();if(!stage()||S.dead)return;mailDo({op:"challenge",fc:f.fc,code:lock(),born:S.born,pet:SP[S.sp][0]},x)});let sure=0;btn("Unlink","link",x=>{if(!sure){sure=1;x.textContent="Really unlink?";return}mailDo({op:"unlink",fc:f.fc},x)})}
+    el.append(b,p,row);return el}))}
+const lock=()=>pack(S.sp,power(),Math.floor(Math.random()*32768));
+// Play any settled fight this pet hasn't seen. Its id goes in the save, so it can only count once.
+function playFights(){if(anim||["dRes","dTrain","dStats"].some(i=>$(i).open))return;const f=mail.fights.find(x=>!S.used.includes(x.id));if(!f)return;const me=unpack(f.me),foe=unpack(f.foe);if(!me||!foe){S.used.push(f.id);return}
+  tick();begin(me,foe,false,{id:f.id,fc:f.fc,seed:f.seed,apply:f.born===S.born&&!S.dead&&stage()>0})}
+$("dRes").addEventListener("close",playFights);
+$("bNeed").onclick=async()=>{$("cOn").click();for(let i=0;i<60&&!C.rev;i++)await new Promise(r=>setTimeout(r,100));if(C.on){await mailbox();palUI();$("dLink").open=true;$("dCode").open=false}else $("pErr").textContent="Can't reach the server. Try again in a minute."};
+$("bFc").onclick=e=>{if(mail.fc){copy(show(mail.fc),e.target,$("fCode"));setTimeout(()=>e.target.textContent="Copy friend code",2500)}};
+$("pName").onchange=e=>mailDo({op:"name",name:e.target.value});
+$("bLink").onclick=async e=>{const c=tidy($("pCode").value);if(c.length!==8)return $("pErr").textContent="A friend code has 8 letters and numbers.";if($("pName").value.trim()!==mail.name)await mailDo({op:"name",name:$("pName").value});if(await mailDo({op:"link",code:c},e.target)){$("pCode").value="";$("dLink").open=false}};
+if("serviceWorker"in navigator)navigator.serviceWorker.addEventListener("message",e=>{if(e.data==="mail")mailbox()});
 // ---------- cloud save and alerts (only when config.js names a server) ----------
 const API=String(window.SCRAPLINGS_API||"").replace(/\/+$/,""),CK="scraplings-cloud";
 let C={on:0,id:"",rev:0,dirty:0,mode:"all",push:0},busy=0,again=0,pushT=0;
@@ -590,7 +634,7 @@ $("cOn").onclick=async e=>{e.target.disabled=true;const b=crypto.getRandomValues
 $("cCopy").onclick=e=>{copy(group(C.id),e.target,$("cCode"));setTimeout(()=>e.target.textContent="Copy recovery code",2500)};
 let sureC=0;$("cBack").onclick=async e=>{const b=e.target,id=tidy($("cIn").value);if(id.length!==20)return cSay("A recovery code has 20 letters and numbers.");
   if(stage()&&!S.dead&&!sureC){sureC=1;b.textContent="Replace the pet on this phone";cSay("You already have a pet here. Tap again to replace it.");setTimeout(()=>{sureC=0;b.textContent="Bring my pet back"},6000);return}
-  sureC=0;b.textContent="Bring my pet back";try{const r=await call(id);if(!r.ok)return cSay("No pet is saved under that code.");const d=await r.json();C={on:1,id,rev:d.rev,dirty:0,mode:"all",push:0};if(!take(d)){C.on=0;return cSay("That save is damaged.")}$("cIn").value="";cSay("Welcome back. Your pet is here.")}catch(x){cSay("Can't reach the server. Try again in a minute.")}};
+  sureC=0;b.textContent="Bring my pet back";try{const r=await call(id);if(!r.ok)return cSay("No pet is saved under that code.");const d=await r.json();C={on:1,id,rev:d.rev,dirty:0,mode:"all",push:0};if(!take(d)){C.on=0;return cSay("That save is damaged.")}mailbox();$("cIn").value="";cSay("Welcome back. Your pet is here.")}catch(x){cSay("Can't reach the server. Try again in a minute.")}};
 $("cMode").onchange=e=>{C.mode=e.target.value;touch()};
 $("cPush").onclick=async e=>{const b=e.target;
   if(!("serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window))return cSay("This browser can't show alerts. On iPhone, add the game to your Home Screen and open it from the icon. If you did that before alerts existed, remove the icon, add it again, and use your recovery code.");
@@ -605,11 +649,12 @@ $("cPush").onclick=async e=>{const b=e.target;
 // run
 function boot(h){let had=0;try{const o=adopt(JSON.parse(localStorage.getItem(KEY)));if(o){S=o;had=1}else if(h&&h.S)S=adopt(h.S)||S}catch(e){if(h&&h.S)S=adopt(h.S)||S}
   try{const c=JSON.parse(localStorage.getItem(CK));if(c&&/^[0-9A-Z]{20}$/.test(c.id))C={on:c.on?1:0,id:c.id,rev:c.rev|0,dirty:c.dirty?1:0,mode:c.mode==="urgent"?"urgent":"all",push:c.push?1:0};if(!had){C.rev=0;C.dirty=0}}catch(e){} // no local pet: take the cloud copy
-  if(h&&h.r)$("rival").value=h.r;tick();if(note)setTimeout(()=>{note="";ui()},6000);after();draw();cloudUI();pull();
+  if(h&&h.r)$("rival").value=h.r;tick();if(note)setTimeout(()=>{note="";ui()},6000);after();draw();cloudUI();pull();mailbox();
+  setInterval(()=>{if(!document.hidden&&LINK()&&(mail.friends.length||$("dFight").open))mailbox()},15000);
   setInterval(()=>{if(!document.hidden)draw()},140);setInterval(()=>{tick();after()},5000);
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick();after();pull()}else if(C.on&&C.dirty)sync({},true)})}
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick();after();pull();mailbox()}else if(C.on&&C.dirty)sync({},true)})}
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({S,r:$("rival").value}));
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
-if(location.hash==="#selftest")window.T={SPR,SP,pack,unpack,duel,tidy,minute,power,get S(){return S},set S(v){S=v},clean,become,after,draw,adopt,forecast,get C(){return C}};
+if(location.hash==="#selftest")window.T={SPR,SP,pack,unpack,duel,tidy,minute,power,get S(){return S},set S(v){S=v},clean,become,after,draw,adopt,forecast,get C(){return C},get mail(){return mail}};
 }
 </script></body></html>

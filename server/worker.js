@@ -2,9 +2,15 @@
 // The phone works out when the pet will next need something and sends that list along with the save.
 // This server only stores the list and sends each alert when its time comes.
 const MAX_PETS = 25;
-const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "x-pet,content-type", "access-control-allow-methods": "GET,PUT,OPTIONS", "access-control-max-age": "86400" };
+const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "x-pet,content-type", "access-control-allow-methods": "GET,PUT,POST,OPTIONS", "access-control-max-age": "86400" };
 const reply = (data, status = 200) => Response.json(data, { status, headers: { ...CORS, "cache-control": "no-store" } });
 const hub = (env, path) => env.PETS.get(env.PETS.idFromName("hub")).fetch("https://do" + path);
+
+const ask = async (env, name, path, data) => { const r = await env.PETS.get(env.PETS.idFromName(name)).fetch("https://do" + path, { method: "POST", body: JSON.stringify(data) }); return { status: r.status, data: await r.json() }; };
+const AB = "0123456789ABCDEFGHJKMNPQRSTVWXYZ", tag8 = () => [...crypto.getRandomValues(new Uint8Array(8))].map(x => AB[x & 31]).join("");
+const word = (s, n) => String(s ?? "").replace(/[^\p{L}\p{N} .'-]/gu, "").trim().slice(0, n);
+const okCode = c => typeof c === "string" && /^[0-9A-HJKMNP-TV-Z]{8}$/.test(c);
+const DAY = 864e5;
 
 export default {
   async fetch(req, env) {
@@ -19,6 +25,13 @@ export default {
       if (body && body.length > 40000) return reply({ error: "too big" }, 413);
       const r = await env.PETS.get(env.PETS.idFromName("pet:" + id)).fetch("https://do/pet", { method: req.method, body });
       return reply(await r.json(), r.status);
+    }
+    if (pathname === "/mail" && (req.method === "GET" || req.method === "POST")) {
+      const id = req.headers.get("x-pet") || "";
+      if (!/^[0-9A-HJKMNP-TV-Z]{20}$/.test(id)) return reply({ error: "bad code" }, 400);
+      let b = {}; if (req.method === "POST") { try { b = JSON.parse((await req.text()).slice(0, 2000)) || {}; } catch { return reply({ error: "bad json" }, 400); } }
+      const r = await ask(env, "pet:" + id, "/mail", { self: "pet:" + id, b });
+      return reply(r.data, r.status);
     }
     return reply({ ok: true, name: "Scraplings server" }, pathname === "/" ? 200 : 404);
   },
@@ -35,6 +48,15 @@ export class Pet {
       if (n >= MAX_PETS) return Response.json({ ok: false });
       await this.db.put("count", n + 1);
       return Response.json({ ok: true });
+    }
+    if (pathname === "/alias") { // friend code -> the pet it belongs to; never leaves the server
+      const { to } = await req.json(); if (to) await this.db.put("to", to);
+      return Response.json({ to: (await this.db.get("to")) || null });
+    }
+    if (pathname === "/mail" || pathname === "/peer") {
+      if (!(await this.db.get("pet"))) return Response.json({ error: "none" }, { status: 404 });
+      const d = await req.json(), out = pathname === "/mail" ? await this.mailOp(d.self, d.b) : await this.peerOp(d);
+      return Response.json(out, { status: out.error ? 409 : 200 });
     }
     let pet = await this.db.get("pet");
     if (req.method === "GET") return pet ? Response.json({ rev: pet.rev, state: pet.state, mode: pet.mode }) : Response.json({ error: "none" }, { status: 404 });
@@ -63,6 +85,93 @@ export class Pet {
     return Response.json({ rev: pet.rev, sent });
   }
 
+  // ---------- friends and challenges ----------
+  // The challenger's pet is locked in when they send. The other pet is locked in when they accept.
+  async box() {
+    const m = (await this.db.get("mail")) || { fc: "", name: "", friends: [], in: [], out: [], fights: [] }, now = Date.now();
+    m.in = m.in.filter(c => c.exp > now);
+    for (const c of m.out) if (c.status === "sent" && c.exp <= now) c.status = "expired";
+    return m;
+  }
+  save(m) { return this.db.put("mail", m); }
+  // What a player may see. Friends' internal addresses are left out.
+  view(m) {
+    return { fc: m.fc, name: m.name, friends: m.friends.map(({ fc, name }) => ({ fc, name })), fights: m.fights,
+      in: m.in.map(({ id, fc, code, exp }) => ({ id, fc, code, exp })), out: m.out.map(({ id, fc, code, exp, status }) => ({ id, fc, code, exp, status })) };
+  }
+
+  async mailOp(self, b) {
+    let m = await this.box();
+    if (!m.fc) { const fc = tag8(); await ask(this.env, "fc:" + fc, "/alias", { to: self }); m = await this.box(); if (!m.fc) { m.fc = fc; await this.save(m); } }
+    const f = m.friends.find(x => x.fc === b.fc), peer = d => ask(this.env, f.to, "/peer", d);
+    if (b.op === "name") { m.name = word(b.name, 14); await this.save(m); }
+    if (b.op === "ack") { m.fights = m.fights.filter(x => !(Array.isArray(b.ids) && b.ids.includes(x.id))); await this.save(m); }
+    if (b.op === "link") {
+      if (!okCode(b.code)) return { error: "That friend code doesn't look right." };
+      if (b.code === m.fc) return { error: "That's your own friend code." };
+      if (m.friends.some(x => x.fc === b.code)) return { error: "You two are already linked." };
+      if (m.friends.length >= 6) return { error: "You can link up to 6 friends." };
+      const { to } = (await ask(this.env, "fc:" + b.code, "/alias", {})).data;
+      if (!to) return { error: "Nobody has that friend code. Look for a typo." };
+      const r = await ask(this.env, to, "/peer", { op: "link", fc: m.fc, to: self, name: m.name });
+      if (r.data.error) return r.data;
+      m = await this.box(); if (!m.friends.some(x => x.fc === b.code)) m.friends.push({ fc: b.code, to, name: r.data.name }); await this.save(m);
+    }
+    if (b.op === "unlink" && f) { await peer({ op: "unlink", fc: m.fc }); m = await this.box(); this.drop(m, f.fc); await this.save(m); }
+    if (b.op === "challenge") {
+      if (!f) return { error: "You're not linked with them any more." };
+      if (!okCode(b.code)) return { error: "That didn't send. Try again." };
+      if (m.in.some(c => c.fc === f.fc)) return { error: "They already challenged you. Answer that one first." };
+      if (m.out.some(c => c.fc === f.fc && c.status === "sent")) return { error: "You already have a challenge waiting." };
+      const c = { id: tag8(), fc: f.fc, code: b.code, born: Number(b.born) || 0, exp: Date.now() + DAY, status: "sent", seed: tag8() };
+      m.out = m.out.filter(x => x.fc !== f.fc).concat(c); await this.save(m);
+      const r = await peer({ op: "challenge", id: c.id, fc: m.fc, name: m.name, code: c.code, exp: c.exp, pet: word(b.pet, 14) });
+      if (r.data.error) { m = await this.box(); m.out = m.out.filter(x => x.id !== c.id); await this.save(m); return r.data; }
+      m = await this.box();
+    }
+    if (b.op === "cancel" && f) { const c = m.out.find(x => x.fc === f.fc); m.out = m.out.filter(x => x !== c); await this.save(m); if (c) await peer({ op: "cancel", id: c.id }); m = await this.box(); }
+    if (b.op === "decline" && f) { const c = m.in.find(x => x.fc === f.fc); m.in = m.in.filter(x => x !== c); await this.save(m); if (c) await peer({ op: "declined", id: c.id, name: m.name }); m = await this.box(); }
+    if (b.op === "accept") {
+      const c = f && m.in.find(x => x.fc === f.fc && x.id === b.id);
+      if (!c) return m.fights.some(x => x.id === b.id) ? this.view(m) : { error: "That challenge is gone." };
+      if (!okCode(b.code)) return { error: "That didn't send. Try again." };
+      const r = await peer({ op: "settle", id: c.id, code: b.code, name: m.name });
+      m = await this.box(); m.in = m.in.filter(x => x.id !== c.id);
+      if (!r.data.error && !m.fights.some(x => x.id === c.id)) m.fights.push({ id: c.id, fc: f.fc, seed: r.data.seed, me: r.data.foe, born: Number(b.born) || 0, foe: c.code });
+      await this.save(m); if (r.data.error && !m.fights.some(x => x.id === c.id)) return r.data;
+    }
+    return this.view(m);
+  }
+  drop(m, fc) { m.friends = m.friends.filter(x => x.fc !== fc); m.in = m.in.filter(x => x.fc !== fc); m.out = m.out.filter(x => x.fc !== fc); }
+
+  // Messages from another pet's object.
+  async peerOp(d) {
+    const m = await this.box(); let text = "", out = { ok: true };
+    const f = m.friends.find(x => x.fc === d.fc);
+    if (d.op === "link") { if (!f) { if (m.friends.length >= 6) return { error: "They can't link any more friends." }; m.friends.push({ fc: d.fc, to: d.to, name: d.name }); text = (d.name || "A friend") + " linked up with you."; } out = { name: m.name }; }
+    if (d.op === "unlink") this.drop(m, d.fc);
+    if (d.op === "challenge") {
+      if (!f) return { error: "They unlinked from you." };
+      if (m.out.some(c => c.fc === d.fc && c.status === "sent")) return { error: "They just challenged you too. Answer that one." };
+      f.name = d.name; m.in = m.in.filter(c => c.fc !== d.fc).concat({ id: d.id, fc: d.fc, code: d.code, exp: d.exp });
+      text = (d.name ? d.name + "'s " : "") + (d.pet || "A Scrapling") + " wants a fight. You have 24 hours.";
+    }
+    if (d.op === "cancel") m.in = m.in.filter(c => c.id !== d.id);
+    const c = m.out.find(x => x.id === d.id && x.status === "sent"), who = c && m.friends.find(x => x.fc === c.fc);
+    if (d.op === "declined" && c) { c.status = "declined"; text = (d.name || "Your friend") + " turned down the fight."; }
+    if (d.op === "settle") {
+      const done = m.fights.find(x => x.id === d.id);
+      if (done) return { seed: done.seed, foe: done.foe }; // a repeated accept gets the same fight
+      if (!c) return { error: "That challenge ran out or was called off." };
+      const seed = c.seed; if (who) who.name = d.name;
+      m.out = m.out.filter(x => x !== c); m.fights = m.fights.concat({ id: c.id, fc: c.fc, seed, me: c.code, born: c.born, foe: d.code }).slice(-10);
+      text = (d.name || "Your friend") + " accepted. Come watch the fight."; out = { seed, foe: d.code };
+    }
+    await this.save(m);
+    if (text) await this.send(await this.db.get("pet"), text, "fight");
+    return out;
+  }
+
   async schedule(pet) {
     if (pet.alerts.length && pet.subs.length) await this.db.setAlarm(Math.max(Date.now() + 500, pet.alerts[0].t));
     else await this.db.deleteAlarm();
@@ -76,10 +185,11 @@ export class Pet {
     if (due.length) await this.send(pet, due.at(-1).text);
   }
 
-  async send(pet, text) {
+  async send(pet, text, tag) {
+    if (!pet.subs.length) return [];
     const vapid = await (await hub(this.env, "/key")).json(), gone = [], codes = [];
     for (const s of pet.subs) {
-      try { const r = await push(s, JSON.stringify({ body: text }), vapid); codes.push(r.status); if (r.status === 404 || r.status === 410) gone.push(s.endpoint); }
+      try { const r = await push(s, JSON.stringify({ body: text, tag }), vapid); codes.push(r.status); if (r.status === 404 || r.status === 410) gone.push(s.endpoint); }
       catch (e) { codes.push(0); console.error("push failed", e.message); }
     }
     if (gone.length) { const p = await this.db.get("pet"); p.subs = p.subs.filter(s => !gone.includes(s.endpoint)); await this.db.put("pet", p); }
@@ -130,5 +240,5 @@ async function push(sub, text, vapid) {
   const head = part({ typ: "JWT", alg: "ES256" }) + "." + part({ aud: new URL(sub.endpoint).origin, exp: Math.floor(Date.now() / 1000) + 43200, sub: "https://tenderfingers.github.io/scraplings/" });
   const sk = await crypto.subtle.importKey("jwk", vapid.jwk, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
   const jwt = head + "." + b64(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, sk, enc.encode(head)));
-  return fetch(sub.endpoint, { method: "POST", body, headers: { authorization: `vapid t=${jwt}, k=${vapid.pub}`, "content-encoding": "aes128gcm", "content-type": "application/octet-stream", ttl: "14400", urgency: "high" } });
+  return fetch(sub.endpoint, { method: "POST", body, headers: { authorization: `vapid t=${jwt}, k=${vapid.pub}`, "content-encoding": "aes128gcm", "content-type": "application/octet-stream", ttl: "14400", urgency: "high" }, signal: AbortSignal.timeout(8000) });
 }

@@ -3,7 +3,7 @@ self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data.json(); } catch {}
-  e.waitUntil(self.registration.showNotification("Scraplings", { body: d.body || "Your pet wants something.", icon: "icons/192.png", tag: "scraplings", renotify: true }));
+  e.waitUntil(Promise.all([self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(w => w.forEach(c => c.postMessage("mail"))), self.registration.showNotification("Scraplings", { body: d.body || "Your pet wants something.", icon: "icons/192.png", tag: d.tag || "scraplings", renotify: true })]));
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();
