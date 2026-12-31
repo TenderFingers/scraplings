@@ -72,6 +72,7 @@ export class Pet {
     pet.rev++; pet.state = b.state; pet.mode = b.mode === "urgent" ? "urgent" : "all";
     pet.alerts = (Array.isArray(b.alerts) ? b.alerts : []).filter(a => a && Number.isFinite(a.t) && typeof a.text === "string")
       .slice(0, 60).map(a => ({ t: a.t, text: a.text.slice(0, 140) })).sort((x, y) => x.t - y.t);
+    pet.line = (Array.isArray(b.line) ? b.line : []).filter(x => x && Number.isFinite(x.t) && (x.code === "" || okCode(x.code))).slice(0, 60).map(({ t, code }) => ({ t, code }));
     if (b.unsub) pet.subs = pet.subs.filter(s => s.endpoint !== b.unsub);
     if (b.sub) {
       if (!validSub(b.sub)) return Response.json({ error: "bad subscription" }, { status: 400 });
@@ -86,10 +87,11 @@ export class Pet {
   }
 
   // ---------- friends and challenges ----------
-  // The challenger's pet is locked in when they send. The other pet is locked in when they accept.
+  // Both pets are locked in the moment a challenge is sent. Each save carries a "line": what the pet will be, and its
+  // PWR, over the next two days if nobody touches it. So the server can lock in a pet whose owner is away.
   async box() {
     const m = (await this.db.get("mail")) || { fc: "", name: "", friends: [], in: [], out: [], fights: [] }, now = Date.now();
-    m.in = m.in.filter(c => c.exp > now);
+    m.in = m.in.filter(c => c.exp > now && c.mine);
     for (const c of m.out) if (c.status === "sent" && c.exp <= now) c.status = "expired";
     return m;
   }
@@ -97,7 +99,7 @@ export class Pet {
   // What a player may see. Friends' internal addresses are left out.
   view(m) {
     return { fc: m.fc, name: m.name, friends: m.friends.map(({ fc, name }) => ({ fc, name })), fights: m.fights,
-      in: m.in.map(({ id, fc, code, exp }) => ({ id, fc, code, exp })), out: m.out.map(({ id, fc, code, exp, status }) => ({ id, fc, code, exp, status })) };
+      in: m.in.map(({ id, fc, code, exp, mine }) => ({ id, fc, code, exp, mine })), out: m.out.map(({ id, fc, code, exp, status }) => ({ id, fc, code, exp, status })) };
   }
 
   async mailOp(self, b) {
@@ -134,10 +136,9 @@ export class Pet {
     if (b.op === "accept") {
       const c = f && m.in.find(x => x.fc === f.fc && x.id === b.id);
       if (!c) return m.fights.some(x => x.id === b.id) ? this.view(m) : { error: "That challenge is gone." };
-      if (!okCode(b.code)) return { error: "That didn't send. Try again." };
-      const r = await peer({ op: "settle", id: c.id, code: b.code, name: m.name });
+      const r = await peer({ op: "settle", id: c.id, code: c.mine, name: m.name });
       m = await this.box(); m.in = m.in.filter(x => x.id !== c.id);
-      if (!r.data.error && !m.fights.some(x => x.id === c.id)) m.fights.push({ id: c.id, fc: f.fc, seed: r.data.seed, me: r.data.foe, born: Number(b.born) || 0, foe: c.code });
+      if (!r.data.error && !m.fights.some(x => x.id === c.id)) m.fights.push({ id: c.id, fc: f.fc, seed: r.data.seed, me: r.data.foe, born: c.born, foe: c.code });
       await this.save(m); if (r.data.error && !m.fights.some(x => x.id === c.id)) return r.data;
     }
     return this.view(m);
@@ -153,8 +154,11 @@ export class Pet {
     if (d.op === "challenge") {
       if (!f) return { error: "They unlinked from you." };
       if (m.out.some(c => c.fc === d.fc && c.status === "sent")) return { error: "They just challenged you too. Answer that one." };
-      f.name = d.name; m.in = m.in.filter(c => c.fc !== d.fc).concat({ id: d.id, fc: d.fc, code: d.code, exp: d.exp });
-      text = (d.name ? d.name + "'s " : "") + (d.pet || "A Scrapling") + " wants a fight. You have 24 hours.";
+      const pet = await this.db.get("pet"), now = Date.now(), mine = (pet.line || []).filter(x => x.t <= now + 6e4).at(-1);
+      if (!mine) return { error: "They need to open the updated game once before you can challenge them." };
+      if (!mine.code) return { error: "They don't have a living pet right now." };
+      f.name = d.name; m.in = m.in.filter(c => c.fc !== d.fc).concat({ id: d.id, fc: d.fc, code: d.code, exp: d.exp, mine: mine.code, born: Number(pet.state.born) || 0 });
+      text = (d.name ? d.name + "'s " : "") + (d.pet || "A Scrapling") + " wants a fight. Both pets are locked in. You have 24 hours.";
     }
     if (d.op === "cancel") m.in = m.in.filter(c => c.id !== d.id);
     const c = m.out.find(x => x.id === d.id && x.status === "sent"), who = c && m.friends.find(x => x.fc === c.fc);

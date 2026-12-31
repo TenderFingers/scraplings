@@ -7,8 +7,8 @@ A virtual pet game about little monsters hatched from junk electronics. Raise on
 ## Fighting a friend
 
 1. Turn on cloud save, tap **Fight**, and link up once with a friend code.
-2. Tap **Challenge**. Your PWR locks in when you send it.
-3. They have 24 hours to accept, and can train until they do. Both phones then play the same fight.
+2. Tap **Challenge**. Both pets lock in, PWR and all, the moment you send it.
+3. They have 24 hours to accept. Both phones then play the same fight.
 
 **Fight by code** works without the server: both players type in each other's 8-character code.
 

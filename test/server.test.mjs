@@ -36,7 +36,7 @@ status = 410; o.m.get("pet").alerts[0].t = now; await o.pet.alarm(); assert.equa
 // friends and challenges
 status = 201; const P = "AAAAAAAAAAAAAAAAAAAA", Q = "BBBBBBBBBBBBBBBBBBBB", m = (id, x) => req("POST", x, id, "/mail");
 assert.equal((await m(P, {})).s, 404);
-for (const id of [P, Q]) await req("PUT", { base: 0, state: { v: 1 }, sub }, id);
+for (const id of [P, Q]) await req("PUT", { base: 0, state: { v: 1, born: id === P ? 5 : 7 }, sub, line: id === Q ? [{ t: 0, code: "22222222" }, { t: Date.now() + 9e5, code: "33333333" }] : [] }, id);
 const pf = (await m(P, { op: "name", name: "Al<b>" })).d, qf = (await m(Q, { op: "name", name: "Bo" })).d.fc; assert.equal(pf.name, "Alb");
 assert.match((await m(P, { op: "link", code: "ZZZZZZZZ" })).d.error, /Nobody/); assert.match((await m(P, { op: "link", code: pf.fc })).d.error, /own/);
 assert.deepEqual((await m(P, { op: "link", code: qf })).d.friends, [{ fc: qf, name: "Bo" }]);
@@ -46,7 +46,9 @@ assert.equal((await go()).d.out[0].status, "sent"); assert.match(open(sent.at(-1
 assert.match((await go()).d.error, /already have/); assert.match((await m(Q, { op: "challenge", fc: pf.fc, code: "22222222" })).d.error, /already challenged you/);
 await m(Q, { op: "decline", fc: pf.fc }); assert.equal((await m(P, {})).d.out[0].status, "declined");
 await go(); await m(P, { op: "cancel", fc: qf }); assert.equal((await m(Q, {})).d.in.length, 0);
-await go(); q = (await m(Q, {})).d; const id = q.in[0].id, yes = { op: "accept", id, fc: pf.fc, code: "22222222", born: 7 };
+await go(); q = (await m(Q, {})).d; const id = q.in[0].id, yes = { op: "accept", id, fc: pf.fc, code: "44444444", born: 9 };
+assert.equal(q.in[0].mine, "22222222"); assert.ok(!JSON.stringify((await m(P, {})).d.out).includes("22222222")); // challenger can't peek
+await req("PUT", { base: 1, state: { v: 1, born: 7 }, sub, line: [{ t: 0, code: "55555555" }] }, Q); // training after the challenge changes nothing
 const both = await Promise.all([m(Q, yes), m(Q, yes)]); assert.ok(both.some(r => r.s === 200));
 q = (await m(Q, {})).d; const pv = (await m(P, {})).d; assert.equal(q.fights.length, 1); assert.equal(pv.fights.length, 1);
 assert.equal(q.fights[0].seed, pv.fights[0].seed); assert.deepEqual([pv.fights[0].me, pv.fights[0].foe, pv.fights[0].born, q.fights[0].me, q.fights[0].born], ["11111111", "22222222", 5, "22222222", 7]);
@@ -54,5 +56,7 @@ assert.equal((await m(P, { op: "ack", ids: [id] })).d.fights.length, 0); assert.
 await go(); for (const x of [P, Q]) { const k = env.all.get("pet:" + x).m.get("mail"); for (const c of [...k.in, ...k.out]) c.exp = 1; }
 assert.equal((await m(P, {})).d.out[0].status, "expired"); assert.equal((await m(Q, {})).d.in.length, 0);
 await go(); assert.deepEqual((await m(Q, { op: "unlink", fc: pf.fc })).d.friends, []); assert.deepEqual((await m(P, {})).d.friends, []);
+await m(P, { op: "link", code: qf }); await req("PUT", { base: 2, state: { v: 1 }, line: [{ t: 0, code: "" }] }, Q);
+assert.match((await go()).d.error, /living pet/); assert.deepEqual((await m(P, {})).d.out, []);
 let full = 0; for (let i = 0; i < 30; i++) full += (await req("PUT", { base: 0, state: { v: 1 } }, ID.slice(0, 18) + String(i + 10))).s === 403; assert.equal(full, 8);
 globalThis.fetch = realFetch; console.log("server tests passed");
