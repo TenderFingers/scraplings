@@ -3,6 +3,8 @@
 <title>Scraplings</title>
 <meta name="claude:search" content="A virtual pet game about little monsters hatched from junk electronics. Feed, train and clean up after one in real time, watch it evolve down different paths, then battle a friend by swapping eight-character codes between phones. Looks like a red plastic handheld toy with a green pixel screen. Also known as a V-Pet, digital pet, or monster-raising game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#c93519">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Rubik:wght@400;500;700&display=swap">
 <style>
 /* One fixed toy palette in both themes: red plastic, green LCD, yellow keys, oxblood underside */
@@ -64,6 +66,7 @@ button.alt{background:var(--pale);box-shadow:0 4px 0 #b08a72}
 .cols h2{font-size:24px;margin-bottom:12px;color:var(--key)}
 .cols ul{margin:0;padding-left:20px}.cols li{margin-bottom:8px}
 textarea{width:100%;min-height:76px;font-size:16px;background:var(--pale);color:#2b1503;margin-bottom:10px}
+.wide{width:100%;background:var(--pale);color:#2b1503;margin-bottom:12px}#cloud .code{font-size:20px;line-height:1.5;padding:12px 6px}
 .row{display:flex;flex-wrap:wrap;gap:12px}
 </style>
 <section id="book"><div class="wrap">
@@ -80,8 +83,20 @@ textarea{width:100%;min-height:76px;font-size:16px;background:var(--pale);color:
 <li>An empty belly, a messy floor, or lights left on at bedtime count as care mistakes.</li>
 <li>Mistakes, training and fights decide what it turns into.</li>
 <li>Starving or staying sick for a full waking day kills it. The next egg inherits some PWR.</li></ul></div>
+<div id="cloud" hidden><h2>Save and alerts</h2>
+<div id="cOff"><p>Keep a copy of your pet online, so a wiped browser or a new phone can't kill it. No account needed.</p>
+<button id="cOn">Turn on cloud save</button>
+<p style="margin:20px 0 6px"><label for="cIn">Got a recovery code?</label></p>
+<input id="cIn" class="wide" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30">
+<button id="cBack" class="alt">Bring my pet back</button></div>
+<div id="cYes" hidden><p>Your recovery code. Write it down and keep it private, because anyone who has it can take your pet.</p>
+<div class="code small" id="cCode"></div><div class="row"><button id="cCopy" class="alt">Copy recovery code</button></div>
+<p style="margin:20px 0 6px"><label for="cMode">Alert me about</label></p>
+<select id="cMode" class="wide"><option value="all">Everything</option><option value="urgent">Emergencies only</option></select>
+<button id="cPush">Turn on alerts</button></div>
+<p id="cMsg" role="status" style="margin-top:14px"></p></div>
 <div><h2>Back it up</h2>
-<p>Your pet lives in this browser only. Copy its save somewhere safe, or paste one here to move phones.</p>
+<p>Your pet lives in this browser unless you turn on cloud save. You can also copy its save somewhere safe, or paste one here to move phones.</p>
 <textarea id="save" aria-label="Save text" autocomplete="off" spellcheck="false"></textarea>
 <div class="row"><button id="bCopy">Copy save</button><button id="bLoad" class="alt">Load save</button></div>
 <p id="saveMsg" role="status" style="margin-top:12px"></p></div>
@@ -116,6 +131,7 @@ select{width:100%;background:#fff;color:#2b1503;border:2px solid #b08a72}
 <dialog id="dTrain" aria-labelledby="hT"><h2 id="hT">Train</h2><p id="tTxt"></p><div id="track"><div id="zone"></div><div id="core"></div><div id="needle"></div></div><button id="bHit" class="full">Hit</button><button class="alt full" data-x>Stop</button></dialog>
 <dialog id="dStats" aria-labelledby="hS"><h2 id="hS"></h2><dl id="sList"></dl><label for="bed">Bedtime (sleeps 8 hours)</label><select id="bed" style="margin:6px 0 4px"></select><button class="full" data-x>Close</button></dialog>
 
+<script src="config.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -487,9 +503,9 @@ function dex(){const k=S.dex.join();if(k===dexKey)return;dexKey=k;$("dex").inner
   $("dex").querySelectorAll("canvas").forEach(c=>{const g=c.getContext("2d"),a=SPR[+c.dataset.i],known=S.dex.includes(+c.dataset.i);a.forEach((r,j)=>r.forEach((v,x)=>{if(!v)return;g.fillStyle=known?["","#9fb077","#64754a","#1b2417"][v]:"#8fa168";g.fillRect(x*4,(20-a.length+j)*4,4,4)}))})}
 let noteT=0;const say=t=>{note=t;clearTimeout(noteT);noteT=setTimeout(()=>{note="";ui()},3500);after()};
 const after=()=>{save();ui();dex()};
-const act=fn=>()=>{tick();if(anim)return;if(!stage()||S.dead)return after();fn();after()};
+const act=fn=>()=>{tick();if(anim)return;if(!stage()||S.dead)return after();fn();after();touch()};
 function tapEgg(){if(S.dead){const b=Math.min(20,S.bonus/2+Math.min(S.eff,CAP[stage()])/5|0),d=S.dex,bed=S.bed,u=S.used;S=clean(S.gen+1,b);S.dex=d;S.bed=bed;S.used=u;note=""}
-  else if(!stage()){if(++S.crack>=6){const t=Date.now();S.born=S.last=t;become(1,t);say("It's a Blip! Feed it and train it. It grows up in 30 minutes.");return}}after()}
+  else if(!stage()){if(++S.crack>=6){const t=Date.now();S.born=S.last=t;become(1,t);say("It's a Blip! Feed it and train it. It grows up in 30 minutes.");touch();return}}after();touch()}
 $("big").onclick=tapEgg;cv.onclick=()=>{if(!stage()&&!S.dead)tapEgg()};
 $("kFeed").onclick=act(()=>{if(S.hun>3)return say("It's stuffed.");S.hun++;S.hT=0;say("Crunch. That used to be a toaster.")});
 $("kSnack").onclick=act(()=>{if(S.pep>3)return say("It's already bouncing off the walls.");S.pep++;S.pT=0;if(++S.snk>5&&!S.sick){S.sick=1;say("Too many snacks. Now it's sick.")}else say(S.snk>3?"Easy. Much more and it'll get sick.":"It licked a nine-volt. Pep up.")});
@@ -502,16 +518,16 @@ let tr=null;const lay=()=>{tr.z=10+Math.random()*60;tr.w=22-tr.n*4;$("zone").sty
 $("kTrain").onclick=act(()=>{if(S.sick)return say("Not while it's sick.");if(!S.pep)return say("No pep left. Try a snack or a rest.");S.pep--;tr={n:0,sum:0,t0:performance.now(),pos:0};$("tTxt").textContent="Hit when the needle is in the yellow. Red counts double. Three tries.";$("bHit").textContent="Hit";$("bHit").disabled=false;lay();$("dTrain").showModal();requestAnimationFrame(spin)});
 function spin(t){if(!tr||tr.over)return;const p=((t-tr.t0)/(1100-tr.n*180))%2;tr.pos=100*Math.max(0,p>1?2-p:p);$("needle").style.left=tr.pos+"%";requestAnimationFrame(spin)}
 $("bHit").onclick=()=>{if(!tr)return;if(tr.over){$("dTrain").close();return}const d=Math.abs(tr.pos-tr.z-tr.w/2),g=d<=3.5?2:d<=tr.w/2+.5?1:0;tr.sum+=g;tr.n++;$("tTxt").textContent=["Missed.","Good hit.","Dead centre."][g]+" "+(3-tr.n)+" left.";
-  if(tr.n>2){tr.over=1;const e=Math.ceil(tr.sum/2),was=power();S.eff+=e;S.sEff+=e;const up=power()-was;$("tTxt").textContent=!e?"Nothing landed. No gain this time.":up?`Session over. PWR up ${up}.`:"Good session, but PWR is maxed until it evolves.";$("bHit").textContent="Done";after()}else lay()};
+  if(tr.n>2){tr.over=1;const e=Math.ceil(tr.sum/2),was=power();S.eff+=e;S.sEff+=e;const up=power()-was;$("tTxt").textContent=!e?"Nothing landed. No gain this time.":up?`Session over. PWR up ${up}.`:"Good session, but PWR is maxed until it evolves.";$("bHit").textContent="Done";after();touch()}else lay()};
 $("dTrain").onclose=()=>{tr=null;after()};
 // stats
 $("bed").innerHTML=Array.from({length:24},(_,h)=>`<option value="${h}">${h%12||12} ${h<12?"am":"pm"}</option>`).join("");
-$("bed").onchange=e=>{tick();S.bed=+e.target.value;S.glare=0;after()};
+$("bed").onchange=e=>{tick();S.bed=+e.target.value;S.glare=0;after();touch()};
 $("kStats").onclick=()=>{tick();const s=SP[S.sp];$("hS").textContent=s[0];$("sList").innerHTML=[["Stage",STAGE[s[1]]],["Type",TYPE[s[2]]],["PWR",power()],["Age",dur(Date.now()-S.born)],["Trained this stage",S.sEff],["Care mistakes this stage",S.m],["Record this stage",S.w+" of "+S.b+" won"],["Lifetime record",S.tw+" of "+S.tb+" won"],["PWR from past pets",S.bonus]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("");$("bed").value=S.bed;$("dStats").showModal()};
 // fights
 function fightUI(){const c=mine(),me=unpack(c),old=me.sp!==S.sp||me.p!==power();$("myCode").textContent=show(c);$("stale").hidden=$("bFresh").hidden=!old;$("stale").textContent=`This code still says ${SP[me.sp][0]}, PWR ${me.p}. Update it only if they haven't used it yet.`;$("bCode").textContent="Copy code"}
 $("kFight").onclick=act(()=>{$("fErr").textContent="";fightUI();$("dFight").showModal()});
-$("bFresh").onclick=()=>{S.code="";fightUI()};
+$("bFresh").onclick=()=>{S.code="";fightUI();touch()};
 async function copy(t,b,el){try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch(e){b.textContent="Press and hold to copy";if(el.select)el.select();else getSelection().selectAllChildren(el)}}
 $("bCode").onclick=e=>copy(show(mine()),e.target,$("myCode"));
 $("rival").onkeydown=e=>{if(e.key==="Enter")$("bGo").click()};
@@ -525,7 +541,7 @@ function begin(me,foe,friend){const r=duel(me,foe),old=me.code;$("dFight").close
   S.tb++;S.b++;if(r.win){S.tw++;S.w++;S.eff++}if(S.pep)S.pep--;const hurt=!r.win&&r.loser===0&&!S.sick;if(hurt)S.sick=1;if(friend)S.code="";
   if(!S.dex.includes(foe.sp))S.dex.push(foe.sp);
   const w=r.win?0:1,hits=[];for(let i=0;i<r.loser;i++)hits.push([w,1],[1-w,1]);hits.push([1-w,0],[w,1]);while(hits.filter(h=>h[0]===w&&h[1]).length<3)hits.push([w,1]);
-  save();anim={me:me.sp,foe:foe.sp,hits,hp:[3,3],win:r.win,t:0,done(){
+  save();touch();anim={me:me.sp,foe:foe.sp,hits,hp:[3,3],win:r.win,t:0,done(){
     $("hR").textContent=r.win?"You won":"You lost";$("rA").textContent=me.p;$("rB").textContent=foe.p;$("nA").textContent="Your "+SP[me.sp][0];$("nB").textContent=(friend?"Their ":"Stray ")+SP[foe.sp][0];
     const ta=SP[me.sp][2],tb=SP[foe.sp][2],edge=beats(ta,tb)?`${TYPE[ta]} beats ${TYPE[tb]}, so you had the edge. `:beats(tb,ta)?`${TYPE[tb]} beats ${TYPE[ta]}, so they had the edge. `:"";
     $("rTxt").textContent=edge+`Your odds were ${r.chance}%.`+(hurt?" It got hurt and needs medicine.":"");$("rFriend").hidden=!friend;$("rChk").textContent=r.chk;$("rOld").textContent=show(old);after();$("dRes").showModal()}};
@@ -535,14 +551,65 @@ $("bCopy").onclick=e=>{tick();const t=btoa(JSON.stringify(S));$("save").value=t;
 let sure=0;$("bLoad").onclick=e=>{let o=null;try{o=adopt(JSON.parse(atob($("save").value.trim())))}catch(_){}
   if(!o){$("saveMsg").textContent="That isn't a full save. Paste the whole thing.";return}
   if(!sure){sure=1;e.target.textContent="Replace my pet";$("saveMsg").textContent="This overwrites the pet on this phone. Tap again to do it.";setTimeout(()=>{sure=0;e.target.textContent="Load save"},6000);return}
-  sure=0;e.target.textContent="Load save";S=o;tick();after();$("saveMsg").textContent="Loaded."};
+  sure=0;e.target.textContent="Load save";S=o;tick();after();touch();$("saveMsg").textContent="Loaded."};
+// ---------- cloud save and alerts (only when config.js names a server) ----------
+const API=String(window.SCRAPLINGS_API||"").replace(/\/+$/,""),CK="scraplings-cloud";
+let C={on:0,id:"",rev:0,dirty:0,mode:"all",push:0},busy=0,again=0,pushT=0;
+const keepC=()=>{try{localStorage.setItem(CK,JSON.stringify(C))}catch(e){}};
+const cSay=t=>{$("cMsg").textContent=t};
+const call=(id,body,keep)=>fetch(API+"/pet",{method:body?"PUT":"GET",headers:{"x-pet":id,"content-type":"application/json"},body:body&&JSON.stringify(body),keepalive:!!keep});
+function touch(){if(!C.on)return;C.dirty=1;keepC();clearTimeout(pushT);pushT=setTimeout(()=>sync(),1200)}
+function take(d){const o=adopt(d.state);if(!o)return false;S=o;C.rev=d.rev;C.mode=d.mode==="urgent"?"urgent":"all";C.dirty=0;keepC();tick();after();cloudUI();return true}
+// Play the pet forward with nobody touching it, and note when it will want something.
+function forecast(){if(!stage()||S.dead)return[];const real=S,n0=note,f0=flash,out=[],add=(t,text,urgent)=>{if(urgent||C.mode==="all")out.push({t,text})};
+  S=structuredClone(S); // work on a copy, never the live pet
+  let t=S.last;for(let i=0;i<2880&&!S.dead&&out.length<50;i++){const p={...S},z=asleep(t);t+=MIN;minute(t);const n=SP[p.sp][0],kid=stage()>1;
+    if(S.dead){add(t,n+" didn't make it. "+S.why,1);break}
+    if(S.sp!==p.sp){add(t,n+" is changing into something. Go look.");continue}
+    if(kid&&S.hun===1&&p.hun===2)add(t,n+" is getting hungry.");
+    if(!S.hun&&p.hun)add(t,n+" is out of food and starting to starve.",1);
+    if(S.empty===720)add(t,n+" will starve to death in 4 waking hours.",1);
+    if(kid&&S.poo===2&&p.poo===1)add(t,n+" made a mess. Two, actually.");
+    if(S.poo===4&&p.poo===3)add(t,"The mess is about to make "+n+" sick.",1);
+    if(S.sick&&!p.sick)add(t,n+" is sick and needs medicine.",1);
+    if(S.sickM===720)add(t,n+" will die in 4 waking hours without medicine.",1);
+    if(kid&&!z&&asleep(t)&&S.lite)add(t,n+" is trying to sleep. Hit the lights.")}
+  S=real;note=n0;flash=f0;return out}
+async function sync(extra={},keep){if(!C.on||!API)return false;if(busy){again=1;return false}busy=1;clearTimeout(pushT);let ok=false;
+  try{tick();const sent=C.dirty;C.dirty=0;const r=await call(C.id,{base:C.rev,state:S,mode:C.mode,alerts:forecast(),...extra},keep),d=await r.json();
+    if(r.ok){C.rev=d.rev;ok=d;cSay("Saved online.")}
+    else if(r.status===409){if(anim||document.querySelector("dialog[open]")){C.dirty=1}else{take(d);cSay("Loaded a newer save from your other device.")}if(extra.sub||extra.unsub){busy=0;return sync(extra)}}
+    else{C.dirty=sent;cSay(d.error==="full"?"The server has all the pets it can hold.":"The server didn't accept that save.")}
+  }catch(e){C.dirty=1;cSay("Can't reach the server. It'll try again.")}
+  busy=0;keepC();if(again){again=0;touch()}return ok}
+async function pull(){if(!C.on||!API||busy||anim||document.querySelector("dialog[open]"))return;try{const r=await call(C.id);if(r.ok){const d=await r.json();if(busy||anim||document.querySelector("dialog[open]"))return;if(d.rev>C.rev){take(d);cSay("Loaded a newer save from your other device.");return}}if(C.dirty||r.status===404)sync()}catch(e){}}
+const group=c=>c.match(/.{5}/g).join("-");
+function cloudUI(){$("cloud").hidden=!API;$("cOff").hidden=!!C.on;$("cYes").hidden=!C.on;$("cCode").textContent=C.on?group(C.id):"";$("cMode").value=C.mode;$("cPush").textContent=C.push?"Turn off alerts":"Turn on alerts";$("cPush").className=C.push?"alt":""}
+$("cOn").onclick=async e=>{e.target.disabled=true;const b=crypto.getRandomValues(new Uint8Array(20));C={on:1,id:[...b].map(x=>AB[x&31]).join(""),rev:0,dirty:1,mode:"all",push:0};
+  if(!await sync()){C.on=0;C.id=""}keepC();cloudUI();e.target.disabled=false};
+$("cCopy").onclick=e=>{copy(group(C.id),e.target,$("cCode"));setTimeout(()=>e.target.textContent="Copy recovery code",2500)};
+let sureC=0;$("cBack").onclick=async e=>{const b=e.target,id=tidy($("cIn").value);if(id.length!==20)return cSay("A recovery code has 20 letters and numbers.");
+  if(stage()&&!S.dead&&!sureC){sureC=1;b.textContent="Replace the pet on this phone";cSay("You already have a pet here. Tap again to replace it.");setTimeout(()=>{sureC=0;b.textContent="Bring my pet back"},6000);return}
+  sureC=0;b.textContent="Bring my pet back";try{const r=await call(id);if(!r.ok)return cSay("No pet is saved under that code.");const d=await r.json();C={on:1,id,rev:d.rev,dirty:0,mode:"all",push:0};if(!take(d)){C.on=0;return cSay("That save is damaged.")}$("cIn").value="";cSay("Welcome back. Your pet is here.")}catch(x){cSay("Can't reach the server. Try again in a minute.")}};
+$("cMode").onchange=e=>{C.mode=e.target.value;touch()};
+$("cPush").onclick=async e=>{const b=e.target;
+  if(!("serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window))return cSay("This browser can't show alerts. On iPhone, add the game to your Home Screen and open it from the icon. If you did that before alerts existed, remove the icon, add it again, and use your recovery code.");
+  b.disabled=true;try{
+    if(C.push){const reg=await navigator.serviceWorker.getRegistration(),s=reg&&await reg.pushManager.getSubscription();C.push=0;if(s){await sync({unsub:s.endpoint});await s.unsubscribe()}cSay("Alerts are off on this phone.")}
+    else if(await Notification.requestPermission()!=="granted")cSay("Alerts are blocked. Allow notifications for Scraplings in your phone's settings, then try again.");
+    else{await navigator.serviceWorker.register("sw.js");const reg=await navigator.serviceWorker.ready,k=(await(await fetch(API+"/key")).json()).key,raw=Uint8Array.from(atob(k.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+      const old=await reg.pushManager.getSubscription();if(old)await old.unsubscribe();
+      const s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw});while(busy)await new Promise(r=>setTimeout(r,100));
+      const d=await sync({sub:s.toJSON(),test:true});if(d){C.push=1;cSay(d.sent&&d.sent.some(x=>x>=200&&x<300)?"Alerts are on. A test one is on its way.":"Alerts are on, but the test one didn't send.")}else cSay("Couldn't turn on alerts. Try again.")}
+  }catch(x){cSay("Couldn't turn on alerts. Try again.")}b.disabled=false;keepC();cloudUI()};
 // run
-function boot(h){try{const o=adopt(JSON.parse(localStorage.getItem(KEY)));if(o)S=o;else if(h&&h.S)S=adopt(h.S)||S}catch(e){if(h&&h.S)S=adopt(h.S)||S}
-  if(h&&h.r)$("rival").value=h.r;tick();if(note)setTimeout(()=>{note="";ui()},6000);after();draw();
+function boot(h){let had=0;try{const o=adopt(JSON.parse(localStorage.getItem(KEY)));if(o){S=o;had=1}else if(h&&h.S)S=adopt(h.S)||S}catch(e){if(h&&h.S)S=adopt(h.S)||S}
+  try{const c=JSON.parse(localStorage.getItem(CK));if(c&&/^[0-9A-Z]{20}$/.test(c.id))C={on:c.on?1:0,id:c.id,rev:c.rev|0,dirty:c.dirty?1:0,mode:c.mode==="urgent"?"urgent":"all",push:c.push?1:0};if(!had){C.rev=0;C.dirty=0}}catch(e){} // no local pet: take the cloud copy
+  if(h&&h.r)$("rival").value=h.r;tick();if(note)setTimeout(()=>{note="";ui()},6000);after();draw();cloudUI();pull();
   setInterval(()=>{if(!document.hidden)draw()},140);setInterval(()=>{tick();after()},5000);
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick();after()}})}
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick();after();pull()}else if(C.on&&C.dirty)sync({},true)})}
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({S,r:$("rival").value}));
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
-if(location.hash==="#selftest")window.T={SPR,SP,pack,unpack,duel,tidy,minute,power,get S(){return S},set S(v){S=v},clean,become,after,draw,adopt};
+if(location.hash==="#selftest")window.T={SPR,SP,pack,unpack,duel,tidy,minute,power,get S(){return S},set S(v){S=v},clean,become,after,draw,adopt,forecast,get C(){return C}};
 }
 </script></body></html>

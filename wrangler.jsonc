@@ -1,0 +1,9 @@
+{
+  // Cloudflare reads this file to set up the server. The game page itself is served by GitHub Pages.
+  "name": "scraplings",
+  "main": "server/worker.js",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": true,
+  "durable_objects": { "bindings": [{ "name": "PETS", "class_name": "Pet" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Pet"] }]
+}

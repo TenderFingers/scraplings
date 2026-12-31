@@ -14,8 +14,17 @@ Spark beats Sludge, Sludge beats Rust, Rust beats Spark.
 
 ## Saves
 
-The pet is saved in your browser only. Use **Copy save** and **Load save** at the bottom of the page to back it up or move it to another phone.
+Turn on cloud save to keep a copy on the server. You get a private recovery code that brings the pet back on any phone. You can also use **Copy save** and **Load save** at the bottom of the page to back it up or move it to another phone.
 
 ## Code
 
-Everything is in `index.html`: plain HTML, CSS and JavaScript with no build step. Open it in a browser to run it.
+- `index.html` is the whole game: plain HTML, CSS and JavaScript with no build step. GitHub Pages serves it.
+- `server/worker.js` is a small Cloudflare Worker that stores pets and sends alerts. `wrangler.jsonc` sets it up.
+- `config.js` tells the game where the server is. Leave it empty to play without one.
+- `node test/server.test.mjs` runs the server tests.
+
+## Setting up the server
+
+1. In the Cloudflare dashboard, open **Workers & Pages**, choose **Create application**, and import this repository.
+2. Keep the name `scraplings`, leave the build command empty, and deploy.
+3. Put the `workers.dev` address it gives you in `config.js`.
