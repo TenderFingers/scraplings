@@ -406,6 +406,10 @@ const SP=[["Egg",0,0,0],["Blip",1,0,10],["Tinnit",2,0,28],["Grubolt",2,1,25],["F
 const TYPE=["Spark","Rust","Sludge"],STAGE=["Egg","Baby","Kid","Adult","Final"],CAP=[0,10,25,45,60],MAX=[0,1e9,1e9,14,20];
 const beats=(a,b)=>(a===0&&b===2)||(a===2&&b===1)||(a===1&&b===0);
 const SPR=ART.map(t=>t.split("\n").map(r=>{const h=[...r].map(c=>({"#":3,"+":2,"-":1}[c]||0));return h.concat([...h].reverse())}));
+// Empty pixels reachable from outside the body (between legs, around horns) are see-through.
+// Enclosed ones (eyes, teeth) stay solid, so the background doesn't show through a face.
+const OPEN=SPR.map(a=>{const h=a.length,o=a.map(r=>r.map(()=>false)),q=[];for(let y=-1;y<=h;y++)for(let x=-1;x<=20;x++)if(y<0||x<0||y===h||x===20)q.push([x,y]);
+  while(q.length){const [x,y]=q.pop();for(const [i,j] of[[x+1,y],[x-1,y],[x,y+1],[x,y-1]])if(a[j]&&a[j][i]===0&&!o[j][i]){o[j][i]=true;q.push([i,j])}}return o});
 const MIN=6e4,HOUR=36e5,DAY=864e5;
 
 // ---------- state ----------
@@ -470,7 +474,7 @@ const px=(x,y,v)=>{x|=0;y|=0;if(x>=0&&y>=0&&x<W&&y<HH)fb[y*W+x]=v};
 const box=(x,y,w,h,v)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)px(x+i,y+j,v)};
 function spr(sp,x,base,o={}){const a=SPR[sp],h=a.length;for(let j=0;j<h;j++)for(let i=0;i<20;i++){
   let v=a[j][i];
-  if(!v){let l=0,r=0;for(let k=0;k<i;k++)l|=a[j][k];for(let k=i+1;k<20;k++)r|=a[j][k];if(!l||!r)continue}
+  if(OPEN[sp][j][i])continue;
   if(o.inv)v=3-v;px(x+i,base-h+j+(o.squash&&j<h/2?1:0),v)}}
 const SMALL={poo:["..#...","..##..",".#++#.","#++++#","######"],z:["###","..#",".#.","###"],skull:[".###.","#.#.#","#####",".#.#."],grave:["..####..",".#++++#.","#++##++#","#+####+#","#++##++#","#++##++#","#++++++#","########"]};
 const bit=(n,x,y)=>SMALL[n].forEach((r,j)=>[...r].forEach((c,i)=>c!=="."&&px(x+i,y+j,c==="#"?3:2)));
@@ -656,6 +660,6 @@ function boot(h){let had=0;try{const o=adopt(JSON.parse(localStorage.getItem(KEY
   document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick();after();pull();mailbox()}else if(C.on&&C.dirty)sync({},true)})}
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({S,r:$("rival").value}));
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
-if(location.hash==="#selftest")window.T={SPR,SP,pack,unpack,duel,tidy,minute,power,get S(){return S},set S(v){S=v},clean,become,after,draw,adopt,forecast,get C(){return C},get mail(){return mail}};
+if(location.hash==="#selftest")window.T={SPR,OPEN,SP,pack,unpack,duel,tidy,minute,power,get S(){return S},set S(v){S=v},clean,become,after,draw,adopt,forecast,get C(){return C},get mail(){return mail}};
 }
 </script></body></html>
