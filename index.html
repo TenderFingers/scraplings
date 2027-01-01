@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Scraplings</title>
-<meta name="claude:search" content="A virtual pet game about little monsters hatched from junk electronics. Feed, train and clean up after one in real time, watch it evolve down different paths, then battle a linked friend by sending a challenge, or by swapping eight-character codes between phones. Looks like a red plastic handheld toy with a green pixel screen. Also known as a V-Pet, digital pet, or monster-raising game.">
+<meta name="claude:search" content="A virtual pet game about little monsters hatched from junk electronics. Intro cards explain how to play the first time. Feed, train and clean up after up to three pets in real time, watch them evolve, then battle a linked friend by sending a challenge or swapping codes. Looks like a handheld toy with a green pixel screen in a red, brick or rusted casing. Also known as a V-Pet, digital pet, or monster-raising game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#c93519">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/180.png">
@@ -29,7 +29,7 @@ button.alt{background:var(--pale);box-shadow:0 4px 0 #b08a72}
 </style></head><body>
 
 <style>
-#toy{max-width:480px;margin:auto;padding:12px 16px 32px}
+body{min-height:100dvh}#toy{max-width:480px;margin:auto;padding:12px 16px 28px}
 #toy header{display:flex;justify-content:space-between;align-items:end;margin-bottom:10px}
 #toy h1{font-size:34px;text-shadow:0 3px 0 var(--shade)}#gen{text-shadow:0 1px 3px var(--shade),0 0 2px var(--shade)}
 #gen{font-weight:500}
@@ -49,6 +49,7 @@ button.alt{background:var(--pale);box-shadow:0 4px 0 #b08a72}
 #roster .pet:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #lcd{touch-action:pan-y}
 #big{width:100%;margin-top:20px;font-size:19px;min-height:58px}
+#menu{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:10px;margin-top:20px}#menu button{padding:10px 4px}
 #nosave{margin-top:16px;background:var(--deep);padding:12px;border-radius:12px}
 </style>
 <main id="toy">
@@ -64,59 +65,9 @@ button.alt{background:var(--pale);box-shadow:0 4px 0 #b08a72}
 <button id="kFeed">Feed</button><button id="kSnack">Snack</button><button id="kTrain">Train</button><button id="kFight">Fight</button>
 <button id="kClean">Clean</button><button id="kHeal">Heal</button><button id="kLight">Lights</button><button id="kStats">Stats</button>
 </div>
+<nav id="menu" aria-label="More"><button id="mBook" class="alt">Scrap book</button><button id="mSave" class="alt">Saves</button><button id="mHelp" class="alt">Help</button></nav>
 <div id="nosave" hidden>This browser isn't letting the game save. Open the link in Safari or Chrome, outside private browsing.</div>
 </main>
-
-<style>
-#book{background:var(--deep);padding:44px 0 56px}
-#dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px;margin:18px 0 44px}
-#dex div{background:var(--lcd);color:var(--ink);border-radius:10px;padding:8px 6px 10px;text-align:center;font-size:14px;font-weight:500;line-height:1.25}
-#dex canvas{width:80px;height:80px;display:block;margin:0 auto 4px}
-#dex small{display:block;font-size:13px;font-weight:400}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:36px 48px}
-.cols h2{font-size:24px;margin-bottom:12px;color:var(--key)}
-.cols ul{margin:0;padding-left:20px}.cols li{margin-bottom:8px}
-textarea{width:100%;min-height:76px;font-size:16px;background:var(--pale);color:#2b1503;margin-bottom:10px}
-.wide{width:100%;background:var(--pale);color:#2b1503;margin-bottom:12px}#cloud .code{font-size:20px;line-height:1.5;padding:12px 6px}
-.row{display:flex;flex-wrap:wrap;gap:12px}
-</style>
-<section id="book"><div class="wrap">
-<h2>Scrap book</h2>
-<div id="dex"></div>
-<div class="cols">
-<div><h2>Fight a friend</h2><ul>
-<li>Turn on cloud save, tap Fight, and link up once with a friend code.</li>
-<li>Challenge them whenever you like. Both pets lock in, PWR and all, the moment you send it.</li>
-<li>They have 24 hours to accept. Training after the challenge won't change that fight.</li>
-<li>No signal, or feeling old school? "Fight by code" still works. Type in each other's codes.</li>
-<li>Spark beats Sludge, Sludge beats Rust, Rust beats Spark. The edge is worth 25% PWR.</li></ul></div>
-<div><h2>Keep it alive</h2><ul>
-<li>You can keep three pets. Tap one, use the arrows, or swipe the screen to switch.</li>
-<li>Only the pet you've picked gets hungry, ages or evolves. The other two are frozen until you pick them.</li>
-<li>Time runs while the game is closed, except while it sleeps.</li>
-<li>An empty belly, a messy floor, or lights left on at bedtime count as care mistakes.</li>
-<li>Mistakes, training and fights decide what it turns into.</li>
-<li>Starving or staying sick for a full waking day kills it. The next egg inherits some PWR.</li></ul></div>
-<div id="cloud" hidden><h2>Save and alerts</h2>
-<div id="cOff"><p>Keep a copy of your pet online, so a wiped browser or a new phone can't kill it. No account needed.</p>
-<button id="cOn">Turn on cloud save</button>
-<p style="margin:20px 0 6px"><label for="cIn">Got a recovery code?</label></p>
-<input id="cIn" class="wide" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30">
-<button id="cBack" class="alt">Bring my pet back</button></div>
-<div id="cYes" hidden><p>Your recovery code. Write it down and keep it private, because anyone who has it can take your pet.</p>
-<div class="code small" id="cCode"></div><div class="row"><button id="cCopy" class="alt">Copy recovery code</button></div>
-<p style="margin:20px 0 6px"><label for="cMode">Alert me about</label></p>
-<select id="cMode" class="wide"><option value="all">Everything</option><option value="urgent">Emergencies only</option></select>
-<button id="cPush">Turn on alerts</button>
-<p style="margin:20px 0 6px"><b>Phone widget</b></p><p>A view code lets a widget show your pet. It can only look, so it's safe to share.</p>
-<div class="code small" id="vCode" hidden></div><button id="bView" class="alt">Get view code</button></div>
-<p id="cMsg" role="status" style="margin-top:14px"></p></div>
-<div><h2>Back it up</h2>
-<p>Your pets live in this browser unless you turn on cloud save. You can also copy a save of all three. To add a pet from an older save, pick an empty slot first, then paste it here.</p>
-<textarea id="save" aria-label="Save text" autocomplete="off" spellcheck="false"></textarea>
-<div class="row"><button id="bCopy">Copy save</button><button id="bLoad" class="alt">Load save</button></div>
-<p id="saveMsg" role="status" style="margin-top:12px"></p></div>
-</div></div></section>
 
 <style>
 dialog{border:0;border-radius:22px;background:var(--pale);color:#2b1503;width:min(440px,calc(100vw - 24px));max-height:92dvh;overflow:auto;padding:20px}
@@ -138,11 +89,79 @@ details{border-top:2px solid #d9b99f;padding:4px 0}summary{font-weight:700;min-h
 dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0 0 14px}dt{font-weight:500}dd{margin:0;text-align:right;font-weight:700}
 select{width:100%;background:#fff;color:#2b1503;border:2px solid #b08a72}
 .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;text-align:center;align-items:center;margin-bottom:12px}
+h3{font-size:18px;margin:0 0 8px}
+#dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin:12px 0 6px}
+#dex div{background:var(--lcd);color:var(--ink);border-radius:10px;padding:8px 4px 10px;text-align:center;font-size:14px;font-weight:500;line-height:1.25}
+#dex canvas{width:80px;height:80px;display:block;margin:0 auto 4px}#dex small{display:block;font-size:13px;font-weight:400}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.wide,textarea{width:100%;background:#fff;color:#2b1503;border:2px solid #b08a72;margin-bottom:12px}textarea{min-height:76px;font-size:16px}
+#cloud .code{font-size:20px;line-height:1.5;padding:12px 6px}#dSave>div+div{border-top:2px solid #d9b99f;margin-top:18px;padding-top:16px}
+#dBook>[data-x],#dSave>[data-x],#dHelp>[data-x]{position:sticky;bottom:0;z-index:1;box-shadow:0 4px 0 #a86a00,0 0 0 8px var(--pale),0 20px 0 8px var(--pale)}.calm h2:focus{outline:0}
+#dHelp ul{margin:0 0 14px;padding-left:20px}#dHelp li{margin-bottom:8px}
+#dIntro{padding:0;overflow:hidden;background:var(--pale)}
+#cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;outline-offset:-4px}#cards::-webkit-scrollbar{display:none}
+#cards section{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;padding:20px 20px 4px}
+#cards canvas{display:block;width:100%;aspect-ratio:64/34;background:var(--lcd);border:8px solid #1d1614;border-radius:14px;margin-bottom:16px}
+#cards h2{margin-bottom:8px}#cards p{margin:0 0 10px}
+#dots{display:flex;justify-content:center;gap:8px;padding:6px}#dots i{width:10px;height:10px;border-radius:5px;background:#d9b99f}#dots i.on{background:var(--red);width:22px}
+#deal{display:grid;grid-template-columns:1fr 1.6fr;gap:12px;padding:8px 20px 22px}
 .vs b{font:400 34px/1 "Bowlby One",Impact,sans-serif;display:block}
 </style>
+<dialog id="dIntro" class="calm" aria-labelledby="hI0"><div id="cards" tabindex="0" role="group" aria-label="How to play"></div>
+<div id="dots" aria-hidden="true"></div><div id="deal"><button id="iBack" class="alt">Skip</button><button id="iNext">Next</button></div></dialog>
+<dialog id="dBook" class="calm" aria-labelledby="hB"><h2 id="hB" tabindex="-1" autofocus>Scrap book</h2><p id="found" style="margin:0"></p><div id="dex"></div><button class="full" data-x>Close</button></dialog>
+<dialog id="dSave" class="calm" aria-labelledby="hV"><h2 id="hV" tabindex="-1" autofocus>Saves and alerts</h2>
+<div id="cloud" hidden><div id="cOff"><p>Keep a copy of your pet online, so a wiped browser or a new phone can't kill it. No account needed.</p>
+<button id="cOn">Turn on cloud save</button>
+<p style="margin:20px 0 6px"><label for="cIn">Got a recovery code?</label></p>
+<input id="cIn" class="wide" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30">
+<button id="cBack" class="alt">Bring my pet back</button></div>
+<div id="cYes" hidden><p>Your recovery code. Write it down and keep it private, because anyone who has it can take your pet.</p>
+<div class="code small" id="cCode"></div><div class="row"><button id="cCopy" class="alt">Copy recovery code</button></div>
+<p style="margin:20px 0 6px"><label for="cMode">Alert me about</label></p>
+<select id="cMode" class="wide"><option value="all">Everything</option><option value="urgent">Emergencies only</option></select>
+<button id="cPush">Turn on alerts</button>
+<p style="margin:20px 0 6px"><b>Phone widget</b></p><p>A view code lets a widget show your pet. It can only look, so it's safe to share.</p>
+<div class="code small" id="vCode" hidden></div><button id="bView" class="alt">Get view code</button></div>
+<p id="cMsg" role="status" style="margin-top:14px"></p></div>
+<div><h3>Copy a save by hand</h3>
+<p>Your pets live in this browser unless you turn on cloud save. You can also copy a save of all three. To add a pet from an older save, pick an empty slot first, then paste it here.</p>
+<textarea id="save" aria-label="Save text" autocomplete="off" spellcheck="false"></textarea>
+<div class="row"><button id="bCopy">Copy save</button><button id="bLoad" class="alt">Load save</button></div>
+<p id="saveMsg" role="status" style="margin-top:12px"></p></div>
+<button class="full" data-x>Close</button></dialog>
+<dialog id="dHelp" class="calm" aria-labelledby="hH"><h2 id="hH" tabindex="-1" autofocus>Help</h2>
+<details open><summary>Keep it alive</summary><ul>
+<li><b>Feed</b> fills its belly. A full belly lasts about 8 hours, or 40 minutes for a baby.</li>
+<li><b>Snack</b> gives it pep for training and fighting. Too many in a row makes it sick.</li>
+<li><b>Clean</b> up its messes. Four on the floor will make it sick.</li>
+<li><b>Heal</b> it when it's sick.</li>
+<li><b>Lights</b> go off at bedtime. They come back on in the morning. Set its bedtime under Stats.</li>
+<li>Time runs while the game is closed, except while it sleeps.</li>
+<li>Starving or staying sick for a full waking day kills it. The next egg inherits some PWR.</li></ul></details>
+<details><summary>Growing up</summary><ul>
+<li>It's a baby for 30 minutes, a kid for a day, and an adult for at least three days before a final form.</li>
+<li>Care mistakes, training and fights decide what it turns into.</li>
+<li>An empty belly, a messy floor, or lights left on at bedtime count as care mistakes.</li>
+<li><b>Train</b> raises its PWR. Each stage has a limit.</li></ul></details>
+<details><summary>Fighting</summary><ul>
+<li>Turn on cloud save, tap Fight, and link up once with a friend code.</li>
+<li>Challenge them whenever you like. Both pets lock in, PWR and all, the moment you send it.</li>
+<li>They have 24 hours to accept. Training after the challenge won't change that fight.</li>
+<li>Spark beats Sludge, Sludge beats Rust, Rust beats Spark. The edge is worth 25% PWR.</li>
+<li>No signal, or feeling old school? "Fight by code" still works. Type in each other's codes.</li>
+<li>Nobody around? Spar with a stray.</li></ul></details>
+<details><summary>Three pets</summary><ul>
+<li>You can keep three. Tap one, use the arrows, or swipe the screen to switch.</li>
+<li>Only the pet you've picked gets hungry, ages or evolves. The other two are frozen until you pick them.</li></ul></details>
+<details><summary>Saves, alerts and the widget</summary><ul>
+<li>Cloud save keeps all three pets online. Your recovery code brings them back on any phone, so keep it private.</li>
+<li>Alerts tell you when your pet needs something. On iPhone, add the game to your Home Screen first and open it from the icon.</li>
+<li>A view code lets a phone widget show your pet. It can only look.</li></ul></details>
+<button id="bIntro" class="alt full">Show the intro cards</button><button class="full" data-x>Close</button></dialog>
 <dialog id="dFight" aria-labelledby="hF"><h2 id="hF">Fight</h2>
 <div id="pals"></div><p class="err" id="pErr" role="alert"></p>
-<div id="needC"><p>Turn on cloud save to challenge a friend with one tap. Your recovery code will be under "Save and alerts".</p><button id="bNeed" class="full" style="margin:0 0 14px">Turn on cloud save</button></div>
+<div id="needC"><p>Turn on cloud save to challenge a friend with one tap. Your recovery code will be under "Saves".</p><button id="bNeed" class="full" style="margin:0 0 14px">Turn on cloud save</button></div>
 <details id="dLink"><summary>Link a friend</summary>
 <p><label for="pName">Your name</label></p><input id="pName" maxlength="14" autocomplete="off" placeholder="What your friend sees">
 <p>Your friend code. It's safe to share.</p><div class="code small" id="fCode"></div><button id="bFc" class="alt">Copy friend code</button>
@@ -629,9 +648,33 @@ function palUI(){const on=LINK();$("needC").hidden=!API||!!C.on;$("dLink").hidde
     el.append(b,p,row);return el}))}
 const lock=()=>pack(S.sp,power(),Math.floor(Math.random()*32768));
 // Play any settled fight this pet hasn't seen. Its id goes in the save, so it can only count once.
-function playFights(){if(anim||["dRes","dTrain","dStats"].some(i=>$(i).open))return;const f=mail.fights.find(x=>!S.used.includes(x.id));if(!f)return;const me=unpack(f.me),foe=unpack(f.foe);if(!me||!foe){S.used.push(f.id);return}
+function playFights(){if(anim||document.querySelector("dialog[open]:not(#dFight)"))return;const f=mail.fights.find(x=>!S.used.includes(x.id));if(!f)return;const me=unpack(f.me),foe=unpack(f.foe);if(!me||!foe){S.used.push(f.id);return}
   tick();begin(me,foe,false,{id:f.id,fc:f.fc,seed:f.seed,pid:f.born})}
-$("dRes").addEventListener("close",playFights);
+document.querySelectorAll("dialog").forEach(d=>d.addEventListener("close",()=>setTimeout(playFights)));
+// ---------- intro cards, scrap book, saves and help ----------
+const CARDS=[["Meet your Scrapling","It came out of a pile of junk electronics, and now it's your problem. Tap the egg until it cracks.",[[0,22]]],
+["Keep it fed","Feed fills its belly. Snacks give it pep, which it needs to train and fight. Babies get hungry every 10 minutes, grown ones every couple of hours.",[[1,22]]],
+["Look after it","Clean up its messes, heal it when it's sick, and turn off the lights at bedtime. Slip up and it counts as a care mistake. Ignore it for a day and it can die.",[[2,14]],[38,45],1],
+["Watch it change","Training, fights and care mistakes decide what it grows into. It changes after 30 minutes, again after a day, and once more if you've earned it.",[[1,1],[2,22],[4,43]]],
+["Pick a fight","Link up with a friend once, then challenge them any time. Both pets lock in when the challenge is sent. Spark beats Sludge, Sludge beats Rust, Rust beats Spark.",[[4,7],[5,37]]],
+["Keep three","You have three slots, and only the pet you've picked gets hungry or ages. The others stay frozen. Turn on cloud save under Saves so a lost phone can't take them.",[[8,1],[6,22],[7,43]]]];
+const IK="scraplings-intro",cardAt=()=>Math.round($("cards").scrollLeft/$("cards").clientWidth);
+$("cards").innerHTML=CARDS.map(([t,p],i)=>`<section aria-label="Card ${i+1} of ${CARDS.length}"><canvas width="640" height="340" aria-hidden="true"></canvas><h2 id="hI${i}">${t}</h2><p>${p}</p>${i?"":'<button id="iOld" class="alt" style="background:#fff">I already have a pet</button>'}</section>`).join("");
+$("dots").innerHTML=CARDS.map(()=>"<i></i>").join("");
+$("cards").querySelectorAll("canvas").forEach((c,i)=>{const g=c.getContext("2d"),[,,pets,mess,zs]=CARDS[i],put=(x,y,v)=>{if(v){g.fillStyle=["","#9fb077","#64754a","#1b2417"][v];g.fillRect(x*10,y*10,9.4,9.4)}},small=(n,x,y)=>SMALL[n].forEach((r,j)=>[...r].forEach((q,k)=>{if(q!==".")put(x+k,y+j,q==="#"?3:2)}));
+  HEAP.forEach((h,x)=>{for(let y=0;y<h;y++)put(x,29-y,1)});for(let x=0;x<64;x++)put(x,30,3);for(let x=1;x<64;x+=4)put(x,32,2);
+  for(const [sp,x] of pets){const a=SPR[sp];a.forEach((r,y)=>r.forEach((v,k)=>{if(OPEN[sp][y][k])return;const X=x+k,Y=30-a.length+y;g.fillStyle="#b7c78f";g.fillRect(X*10,Y*10,10,10);put(X,Y,v)}))}
+  for(const x of mess||[])small("poo",x,25);if(zs){small("z",36,9);small("z",41,3)}});
+function dealt(){const n=cardAt(),last=n===CARDS.length-1;[...$("dots").children].forEach((d,i)=>d.className=i===n?"on":"");$("iBack").textContent=n?"Back":"Skip";$("iNext").textContent=last?(S.sp?"Done":"Hatch my egg"):"Next"}
+const flip=n=>$("cards").scrollTo({left:n*$("cards").clientWidth,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+$("cards").onscroll=dealt;$("iNext").onclick=()=>{const n=cardAt();n<CARDS.length-1?flip(n+1):$("dIntro").close()};$("iBack").onclick=()=>{const n=cardAt();n?flip(n-1):$("dIntro").close()};
+$("cards").onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();flip(cardAt()+d)}};
+const intro=()=>{$("dIntro").showModal();$("cards").scrollLeft=0;dealt();$("iNext").focus()};
+$("dIntro").addEventListener("close",()=>{try{localStorage.setItem(IK,"1")}catch(e){}});
+$("iOld").onclick=()=>{$("dIntro").close();$("dSave").showModal()};
+$("bIntro").onclick=()=>{$("dHelp").close();intro()};
+$("mBook").onclick=()=>{$("found").textContent=S.dex.filter(Boolean).length+" of 12 found.";$("dBook").showModal()};
+$("mSave").onclick=()=>$("dSave").showModal();$("mHelp").onclick=()=>$("dHelp").showModal();
 $("bNeed").onclick=async()=>{$("cOn").click();for(let i=0;i<60&&!C.rev;i++)await new Promise(r=>setTimeout(r,100));if(C.on){await mailbox();palUI();$("dLink").open=true;$("dCode").open=false}else $("pErr").textContent="Can't reach the server. Try again in a minute."};
 $("bFc").onclick=e=>{if(mail.fc){copy(show(mail.fc),e.target,$("fCode"));setTimeout(()=>e.target.textContent="Copy friend code",2500)}};
 const fours=c=>c.match(/.{4}/g).join("-");
@@ -668,11 +711,12 @@ function forecast(){line=[];looks=[];let lk=null,sk="";const see=t=>{const v=[S.
 async function sync(extra={},keep){if(!C.on||!API)return false;if(busy){again=1;return false}busy=1;clearTimeout(pushT);let ok=false;
   try{tick();const sent=C.dirty;C.dirty=0;const r=await call(C.id,{base:C.rev,state:S,mode:C.mode,alerts:forecast(),line,looks,...extra},keep),d=await r.json();
     if(r.ok){C.rev=d.rev;C.v=3;ok=d;cSay("Saved online.")}
-    else if(r.status===409){if(anim||document.querySelector("dialog[open]")){C.dirty=1}else{take(d);cSay("Loaded a newer save from your other device.")}if(extra.sub||extra.unsub){busy=0;return sync(extra)}}
+    else if(r.status===409){if(blocked()){C.dirty=1}else{take(d);cSay("Loaded a newer save from your other device.")}if(extra.sub||extra.unsub){busy=0;return sync(extra)}}
     else{C.dirty=sent;cSay(d.error==="full"?"The server has all the pets it can hold.":"The server didn't accept that save.")}
   }catch(e){C.dirty=1;cSay("Can't reach the server. It'll try again.")}
   busy=0;keepC();if(again){again=0;touch()}return ok}
-async function pull(){if(!C.on||!API||busy||anim||document.querySelector("dialog[open]"))return;try{const r=await call(C.id);if(r.ok){const d=await r.json();if(busy||anim||document.querySelector("dialog[open]"))return;if(d.rev>C.rev){take(d);cSay("Loaded a newer save from your other device.");return}}if(C.dirty||r.status===404)sync()}catch(e){}}
+async function pull(){if(!C.on||!API||busy||blocked())return;try{const r=await call(C.id);if(r.ok){const d=await r.json();if(busy||blocked())return;if(d.rev>C.rev){take(d);cSay("Loaded a newer save from your other device.");return}}if(C.dirty||r.status===404)sync()}catch(e){}}
+const blocked=()=>anim||document.querySelector("dialog[open]:not(.calm)");
 const group=c=>c.match(/.{5}/g).join("-");
 function cloudUI(){$("cloud").hidden=!API;$("cOff").hidden=!!C.on;$("cYes").hidden=!C.on;$("cCode").textContent=C.on?group(C.id):"";$("cMode").value=C.mode;$("cPush").textContent=C.push?"Turn off alerts":"Turn on alerts";$("cPush").className=C.push?"alt":""}
 $("cOn").onclick=async e=>{e.target.disabled=true;const b=crypto.getRandomValues(new Uint8Array(20));C={on:1,id:[...b].map(x=>AB[x&31]).join(""),rev:0,dirty:1,mode:"all",push:0};
@@ -696,6 +740,7 @@ $("cPush").onclick=async e=>{const b=e.target;
 function boot(h){let had=0;try{const o=adopt(JSON.parse(localStorage.getItem(KEY)));if(o){S=o;had=1}else if(h&&h.S)S=adopt(h.S)||S}catch(e){if(h&&h.S)S=adopt(h.S)||S}
   try{const c=JSON.parse(localStorage.getItem(CK));if(c&&/^[0-9A-Z]{20}$/.test(c.id))C={on:c.on?1:0,id:c.id,rev:c.rev|0,dirty:c.dirty?1:0,mode:c.mode==="urgent"?"urgent":"all",push:c.push?1:0,v:c.v|0};if(had&&C.on&&C.v!==3)C.dirty=1;if(!had){C.rev=0;C.dirty=0}}catch(e){} // no local pet: take the cloud copy
   if(h&&h.r)$("rival").value=h.r;tick();if(note)setTimeout(()=>{note="";ui()},6000);after();draw();cloudUI();pull();mailbox();
+  let seen=1;try{seen=localStorage.getItem(IK)}catch(e){}if(!seen&&!S.sp&&!S.crack&&!S.bench.some(Boolean)&&S.gen<2&&!C.on)intro();
   setInterval(()=>{if(!document.hidden&&LINK()&&(mail.friends.length||$("dFight").open))mailbox()},15000);
   setInterval(()=>{if(!document.hidden)draw()},140);setInterval(()=>{tick();after()},5000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick();after();pull();mailbox()}else if(C.on&&C.dirty)sync({},true)})}
