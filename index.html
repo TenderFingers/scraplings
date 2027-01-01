@@ -69,7 +69,7 @@ body{min-height:100dvh}#toy{max-width:480px;margin:auto;padding:12px 16px 28px}
 <button id="kClean">Clean</button><button id="kHeal">Heal</button><button id="kLight">Lights</button><button id="kStats">Stats</button>
 </div>
 <nav id="menu" aria-label="More"><button id="mBook" class="alt">Scrap Book</button><button id="mSave" class="alt">Settings</button><button id="mHelp" class="alt">Help</button></nav>
-<div id="foot"><button id="mute">Sound on</button><p id="ver">Version 1.1.0, build 14</p></div>
+<div id="foot"><button id="mute">Sound on</button><p id="ver">Version 1.1.1, build 15</p></div>
 <div id="nosave" hidden>This browser isn't letting the game save. Open the link in Safari or Chrome, outside private browsing.</div>
 </main>
 
@@ -559,10 +559,14 @@ const SK="scraplings-sound",TUNES={no:[[196,90],[147,140]],tap:[[880,35]],eat:[[
   grow:[[392,80],[523,80],[659,80],[784,80],[1047,80],[1319,240]],die:[[440,200],[392,200],[330,200],[262,420]],zap:[[1175,30],[880,30],[587,40]],thud:[[147,60],[98,90]],dodge:[[587,30],[784,30]],win:[[523,90],[523,90],[523,90],[698,220],[587,90],[698,300]],lose:[[330,160],[294,160],[262,160],[196,360]]};
 let loud=1,AC=null;try{loud=localStorage.getItem(SK)==="0"?0:1}catch(e){}
 function play(t){let at=AC.currentTime+.01;for(const [hz,ms] of TUNES[t]){const len=ms/1000;if(hz){const o=AC.createOscillator(),g=AC.createGain();o.type="square";o.frequency.value=hz;g.gain.setValueAtTime(.05,at);g.gain.setValueAtTime(.05,at+len*.7);g.gain.linearRampToValueAtTime(0,at+len);o.connect(g).connect(AC.destination);o.start(at);o.stop(at+len)}at+=len}}
-function beep(t){if(!loud||!AC||document.hidden)return;if(AC.state==="running")return play(t);const asked=performance.now();AC.resume().then(()=>{if(performance.now()-asked<400)play(t)},()=>{})}
+let spoke=0;
+function beep(t){spoke=performance.now();if(!loud||!AC||document.hidden)return;if(AC.state==="running")return play(t);const asked=performance.now();AC.resume().then(()=>{if(performance.now()-asked<400)play(t)},()=>{})}
 // Phones only allow sound after a tap
 function wakeSound(){if(!loud)return;try{if(!AC){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;if(navigator.audioSession)navigator.audioSession.type="ambient";AC=new A()}if(AC.state!=="running")AC.resume().catch(()=>{})}catch(e){AC=null}}
-document.addEventListener("click",wakeSound,true);document.addEventListener("touchend",wakeSound,true);
+let tapAt=0;document.addEventListener("click",()=>{tapAt=performance.now();wakeSound()},true);
+// Every button gets the basic beep, unless it just made a sound of its own
+document.addEventListener("click",e=>{if(spoke<tapAt&&e.target.closest("button,summary,input[type=radio]"))beep("tap")});
+document.addEventListener("touchend",wakeSound,true);
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&AC&&AC.state==="running")AC.suspend()});
 
 // ---------- screen ----------
