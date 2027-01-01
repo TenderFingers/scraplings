@@ -14,6 +14,10 @@ A virtual pet game about little monsters hatched from junk electronics. Raise on
 
 Spark beats Sludge, Sludge beats Rust, Rust beats Spark.
 
+## The Scrap Book
+
+Three pages: every creature you've found, your fights with friends and the score against each one, and a Hall of Fame for pets that have died.
+
 ## Three pets
 
 You can keep three pets, each with its own casing around the screen. Each player chooses how they live, under **Settings**:

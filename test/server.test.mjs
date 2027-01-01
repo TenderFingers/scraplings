@@ -37,7 +37,9 @@ assert.equal(sent.length, 2); assert.equal(open(sent[1]), "second"); assert.equa
   await req("PUT", { base: 0, state: { v: 1, all: 1 }, sub, alerts: [{ t: n - 9, text: "old a", who: 0 }, { t: n - 5, text: "a", who: 0 }, { t: n - 5, text: "b", who: 1 }, { t: n - 5, text: "c", who: 2 }] }, ID3);
   await env.all.get("pet:" + ID3).pet.alarm(); assert.deepEqual(sent.slice(had).map(open), ["a", "b", "c"]);
   await req("PUT", { base: 1, state: { v: 1 } }, ID3); assert.equal((await req("GET", null, ID3)).d.state.all, 1);
-  await req("PUT", { base: 2, state: { v: 1, all: 0 } }, ID3); assert.equal((await req("GET", null, ID3)).d.state.all, 0);
+  await req("PUT", { base: 2, state: { v: 1, all: 0, hall: [{ pid: 1 }], log: [[1]] } }, ID3); await req("PUT", { base: 3, state: { v: 1 } }, ID3);
+  { const s = (await req("GET", null, ID3)).d.state; assert.deepEqual([s.hall, s.log, s.all], [[{ pid: 1 }], [[1]], 0]); }
+  await req("PUT", { base: 4, state: { v: 1, all: 0 } }, ID3); assert.equal((await req("GET", null, ID3)).d.state.all, 0);
 }
 status = 410; o.m.get("pet").alerts[0].t = now; await o.pet.alarm(); assert.equal(o.m.get("pet").subs.length, 0); assert.equal(o.at, null);
 // friends and challenges

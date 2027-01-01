@@ -81,8 +81,8 @@ export class Pet {
     }
     // Another phone saved since this one last looked: hand back the newer pet instead of overwriting it.
     if (pet.state && b.base !== pet.rev) return Response.json({ rev: pet.rev, state: pet.state, mode: pet.mode }, { status: 409 });
-    // A page from before this setting existed doesn't send it back. Keep what the player chose.
-    if (b.state.all === undefined && pet.state?.all) b.state.all = pet.state.all;
+    // A page from before these existed doesn't send them back. Keep what was there.
+    for (const k of ["all", "log", "vs", "hall"]) if (b.state[k] === undefined && pet.state?.[k] !== undefined) b.state[k] = pet.state[k];
     pet.rev++; pet.state = b.state; pet.mode = b.mode === "urgent" ? "urgent" : "all";
     pet.alerts = (Array.isArray(b.alerts) ? b.alerts : []).filter(a => a && Number.isFinite(a.t) && typeof a.text === "string")
       .slice(0, 60).map(a => ({ t: a.t, text: a.text.slice(0, 140), ...([0, 1, 2].includes(a.who) && { who: a.who }) })).sort((x, y) => x.t - y.t);
