@@ -121,8 +121,8 @@ h3{font-size:18px;margin:0 0 8px}
 <button id="cOn">Turn on cloud save</button>
 <p style="margin:20px 0 6px"><label for="cIn">Got a recovery code?</label></p>
 <input id="cIn" class="wide" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30">
-<button id="cBack" class="alt">Bring my pet back</button></div>
-<div id="cYes" hidden><p>Your recovery code. Write it down and keep it private, because anyone who has it can take your pet.</p>
+<button id="cBack" class="alt">Bring my pets back</button></div>
+<div id="cYes" hidden><p>Your recovery code. Write it down and keep it private, because anyone who has it can take your pets.</p>
 <div class="code small" id="cCode"></div><div class="row"><button id="cCopy" class="alt">Copy recovery code</button></div>
 <p style="margin:20px 0 6px"><label for="cMode">Alert me about</label></p>
 <select id="cMode" class="wide"><option value="all">Everything</option><option value="urgent">Emergencies only</option></select>
@@ -721,7 +721,7 @@ let line=[]; // what this pet will be, and its PWR, as time passes: lets the ser
 function forecast(){const kinds=[S,...S.bench].filter(p=>p&&p.sp).map(p=>p.sp),tag=()=>S.all&&kinds.filter(x=>x===S.sp).length>1?" in slot "+(S.slot+1):"";crew=[];const out=foresee(tag());
   if(S.all){const l=line,k=looks;crew=[null,null,null];if(S.sp||S.crack)crew[S.slot]=k;const me=S;S=structuredClone(S);others(i=>{out.push(...foresee(tag()));crew[i]=looks});S=me;line=l;looks=k}
   return out.sort((a,b)=>a.t-b.t).slice(0,60)}
-function foresee(tag){line=[];looks=[];let lk=null,sk="";const see=t=>{const v=[S.dead?-1:S.sp,S.dead||!stage()?0:power(),S.hun,S.pep,S.poo,S.sick?1:0,asleep(t)?1:0,S.lite?1:0],k=v.join();if(k!==sk&&looks.length<200){sk=k;looks.push([t,...v])}};see(S.last);if(!stage()||S.dead){line=[{t:0,code:""}];return[]}const real=S,n0=note,f0=flash,out=[],mark=t=>{const k=S.dead||!stage()?"":S.sp+":"+power();if(k!==lk){lk=k;line.push({t,code:k&&lock()})}},add=(t,text,urgent)=>{if(urgent||C.mode==="all")out.push({t,text})};
+function foresee(tag){line=[];looks=[];let lk=null,sk="";const see=t=>{const v=[S.dead?-1:S.sp,S.dead||!stage()?0:power(),S.hun,S.pep,S.poo,S.sick?1:0,asleep(t)?1:0,S.lite?1:0],k=v.join();if(k!==sk&&looks.length<200){sk=k;looks.push([t,...v])}};see(S.last);if(!stage()||S.dead){line=[{t:0,code:""}];return[]}const real=S,n0=note,f0=flash,out=[],mark=t=>{const k=S.dead||!stage()?"":S.sp+":"+power();if(k!==lk){lk=k;line.push({t,code:k&&lock()})}},add=(t,text,urgent)=>{if(urgent||C.mode==="all")out.push(S.all?{t,text,who:S.slot}:{t,text})};
   S=structuredClone(S); // work on a copy, never the live pet
   let t=S.last;mark(0);for(let i=0;i<2880&&!S.dead&&out.length<50;i++){const p={...S},z=asleep(t);t+=MIN;minute(t);mark(t);see(t);const n=SP[p.sp][0]+tag,kid=stage()>1;
     if(S.dead){add(t,n+" didn't make it. "+S.why,1);break}
@@ -750,8 +750,8 @@ $("cOn").onclick=async e=>{e.target.disabled=true;const b=crypto.getRandomValues
   if(!await sync()){C.on=0;C.id=""}keepC();cloudUI();e.target.disabled=false};
 $("cCopy").onclick=e=>{copy(group(C.id),e.target,$("cCode"));setTimeout(()=>e.target.textContent="Copy recovery code",2500)};
 let sureC=0;$("cBack").onclick=async e=>{const b=e.target,id=tidy($("cIn").value);if(id.length!==20)return cSay("A recovery code has 20 letters and numbers.");
-  if(stage()&&!S.dead&&!sureC){sureC=1;b.textContent="Replace the pet on this phone";cSay("You already have a pet here. Tap again to replace it.");setTimeout(()=>{sureC=0;b.textContent="Bring my pet back"},6000);return}
-  sureC=0;b.textContent="Bring my pet back";try{const r=await call(id);if(!r.ok)return cSay("No pet is saved under that code.");const d=await r.json();C={on:1,id,rev:d.rev,dirty:0,mode:"all",push:0};if(!take(d)){C.on=0;return cSay("That save is damaged.")}mailbox();$("cIn").value="";cSay("Welcome back. Your pet is here.")}catch(x){cSay("Can't reach the server. Try again in a minute.")}};
+  if([S,...S.bench].some(p=>p&&p.sp&&!p.dead)&&!sureC){sureC=1;b.textContent="Replace the pets on this phone";cSay("You already have pets here. This replaces all three slots. Tap again to do it.");setTimeout(()=>{sureC=0;b.textContent="Bring my pets back"},6000);return}
+  sureC=0;b.textContent="Bring my pets back";try{const r=await call(id);if(!r.ok)return cSay("No pet is saved under that code.");const d=await r.json();C={on:1,id,rev:d.rev,dirty:0,mode:"all",push:0};if(!take(d)){C.on=0;return cSay("That save is damaged.")}mailbox();$("cIn").value="";cSay("Welcome back. Your pets are here.")}catch(x){cSay("Can't reach the server. Try again in a minute.")}};
 $("cMode").onchange=e=>{C.mode=e.target.value;touch()};
 $("cPush").onclick=async e=>{const b=e.target;
   if(!("serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window))return cSay("This browser can't show alerts. On iPhone, add the game to your Home Screen and open it from the icon. If you did that before alerts existed, remove the icon, add it again, and use your recovery code.");

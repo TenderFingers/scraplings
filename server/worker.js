@@ -81,9 +81,11 @@ export class Pet {
     }
     // Another phone saved since this one last looked: hand back the newer pet instead of overwriting it.
     if (pet.state && b.base !== pet.rev) return Response.json({ rev: pet.rev, state: pet.state, mode: pet.mode }, { status: 409 });
+    // A page from before this setting existed doesn't send it back. Keep what the player chose.
+    if (b.state.all === undefined && pet.state?.all) b.state.all = pet.state.all;
     pet.rev++; pet.state = b.state; pet.mode = b.mode === "urgent" ? "urgent" : "all";
     pet.alerts = (Array.isArray(b.alerts) ? b.alerts : []).filter(a => a && Number.isFinite(a.t) && typeof a.text === "string")
-      .slice(0, 60).map(a => ({ t: a.t, text: a.text.slice(0, 140) })).sort((x, y) => x.t - y.t);
+      .slice(0, 60).map(a => ({ t: a.t, text: a.text.slice(0, 140), ...([0, 1, 2].includes(a.who) && { who: a.who }) })).sort((x, y) => x.t - y.t);
     pet.line = (Array.isArray(b.line) ? b.line : []).filter(x => x && Number.isFinite(x.t) && (x.code === "" || okCode(x.code))).slice(0, 60).map(({ t, code }) => ({ t, code }));
     // [time, species (-1 dead), PWR, belly, pep, messes, sick, asleep, lights]
     const rows = a => (Array.isArray(a) ? a : []).filter(x => Array.isArray(x) && x.length === 9 && x.every(Number.isFinite)).slice(0, 200);
@@ -204,7 +206,9 @@ export class Pet {
     const now = Date.now() + 1000, due = pet.alerts.filter(a => a.t <= now);
     pet.alerts = pet.alerts.filter(a => a.t > now);
     await this.db.put("pet", pet); await this.schedule(pet);
-    if (due.length) await this.send(pet, due.at(-1).text);
+    // One alert per pet, each with its own tag, so pets that want something at the same moment don't hide each other.
+    const last = new Map(due.map(a => [a.who ?? "", a.text]));
+    for (const [who, text] of last) await this.send(await this.db.get("pet"), text, who === "" ? undefined : "pet" + who);
   }
 
   async send(pet, text, tag) {

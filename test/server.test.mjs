@@ -32,6 +32,13 @@ assert.ok(crypto.verify("sha256", Buffer.from(h + "." + p), { key: pub, dsaEncod
 assert.equal(JSON.parse(Buffer.from(p, "base64url")).aud, "https://web.push.apple.com"); assert.equal((await req("GET", null, ID, "/key")).d.key, k);
 const o = env.all.get("pet:" + ID); await o.pet.alarm();
 assert.equal(sent.length, 2); assert.equal(open(sent[1]), "second"); assert.equal(o.at, alerts[0].t);
+{ // three pets that want something at once: one alert each, and the newest for each pet
+  const ID3 = "5".repeat(20), n = Date.now(), had = sent.length;
+  await req("PUT", { base: 0, state: { v: 1, all: 1 }, sub, alerts: [{ t: n - 9, text: "old a", who: 0 }, { t: n - 5, text: "a", who: 0 }, { t: n - 5, text: "b", who: 1 }, { t: n - 5, text: "c", who: 2 }] }, ID3);
+  await env.all.get("pet:" + ID3).pet.alarm(); assert.deepEqual(sent.slice(had).map(open), ["a", "b", "c"]);
+  await req("PUT", { base: 1, state: { v: 1 } }, ID3); assert.equal((await req("GET", null, ID3)).d.state.all, 1);
+  await req("PUT", { base: 2, state: { v: 1, all: 0 } }, ID3); assert.equal((await req("GET", null, ID3)).d.state.all, 0);
+}
 status = 410; o.m.get("pet").alerts[0].t = now; await o.pet.alarm(); assert.equal(o.m.get("pet").subs.length, 0); assert.equal(o.at, null);
 // friends and challenges
 status = 201; const P = "AAAAAAAAAAAAAAAAAAAA", Q = "BBBBBBBBBBBBBBBBBBBB", m = (id, x) => req("POST", x, id, "/mail");
@@ -64,5 +71,5 @@ const peek = c => worker.fetch(new Request("https://x/view/" + c), env).then(asy
 assert.deepEqual((await peek(vc)).d, { looks: seen, crew: [], slot: 0, fights: [] }); assert.equal((await peek("0".repeat(16))).s, 404);
 const A3 = "3".repeat(20); await req("PUT", { base: 0, state: { v: 1, slot: 2 }, looks: seen, crew: [seen, null, [[1, 2], ...seen]] }, A3);
 assert.deepEqual((await peek((await req("POST", { op: "view" }, A3, "/mail")).d.vc)).d.crew, [seen, null, seen]);
-let full = 0; for (let i = 0; i < 30; i++) full += (await req("PUT", { base: 0, state: { v: 1 } }, ID.slice(0, 18) + String(i + 10))).s === 403; assert.equal(full, 9);
+let full = 0; for (let i = 0; i < 30; i++) full += (await req("PUT", { base: 0, state: { v: 1 } }, ID.slice(0, 18) + String(i + 10))).s === 403; assert.equal(full, 10);
 globalThis.fetch = realFetch; console.log("server tests passed");
