@@ -42,6 +42,7 @@ body{min-height:100dvh}#toy{max-width:480px;margin:auto;padding:12px 16px 28px}
 #keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 10px;margin-top:20px}
 #keys button{padding:10px 2px}
 #keys button.hot{background:#fff;box-shadow:0 4px 0 #b08a72}
+#ver{margin:14px 0 0;text-align:right;font-size:13px;line-height:1.3;color:#fff;text-shadow:0 1px 2px #0009}
 #roster{display:grid;grid-template-columns:44px repeat(3,minmax(0,1fr)) 44px;gap:8px;margin-top:20px}
 #roster button{padding:4px 2px;font-size:13px;line-height:1.15}#roster .step{font-size:24px}
 #roster .pet{background:#8b977a;color:#1b2417;box-shadow:0 4px 0 #4d5742;display:grid;justify-items:center;gap:2px;align-content:center;min-height:68px;overflow-wrap:anywhere}
@@ -67,6 +68,7 @@ body{min-height:100dvh}#toy{max-width:480px;margin:auto;padding:12px 16px 28px}
 <button id="kClean">Clean</button><button id="kHeal">Heal</button><button id="kLight">Lights</button><button id="kStats">Stats</button>
 </div>
 <nav id="menu" aria-label="More"><button id="mBook" class="alt">Scrap book</button><button id="mSave" class="alt">Settings</button><button id="mHelp" class="alt">Help</button></nav>
+<p id="ver">Version 1.0.0, build 12</p>
 <div id="nosave" hidden>This browser isn't letting the game save. Open the link in Safari or Chrome, outside private browsing.</div>
 </main>
 
@@ -535,10 +537,14 @@ function duel(me,foe,salt=""){const [a,b]=me.code<foe.code?[me,foe]:[foe,me],k=(
 const cv=$("lcd"),cx=cv.getContext("2d"),W=64,HH=42;let fb=new Uint8Array(W*HH),f=0;
 const px=(x,y,v)=>{x|=0;y|=0;if(x>=0&&y>=0&&x<W&&y<HH)fb[y*W+x]=v};
 const box=(x,y,w,h,v)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)px(x+i,y+j,v)};
-function spr(sp,x,base,o={}){const a=SPR[sp],h=a.length;for(let j=0;j<h;j++)for(let i=0;i<20;i++){
+// How each creature shuts its eyes and breathes: [top of its eyes, row of the shut-eye line, first and last column of the left eye, body row that folds away as it breathes out].
+// The fold sits below the face, so the eyes stay shut and only the body moves. Used asleep, and for blinking and breathing while awake.
+const NAP={1:[8,9,4,6,14],2:[7,9,4,6,14],3:[8,9,4,6,14],4:[7,8,4,6,16],5:[2,3,3,5,15],6:[6,7,5,7,15],7:[4,5,8,9,11],8:[7,9,5,7,15],9:[6,7,4,6,15],10:[3,3,7,8,11],11:[3,3,3,3,14],12:[5,6,4,6,12]};
+const SHUT=SPR.map((a,sp)=>{const e=NAP[sp];if(!e)return a;const [t,b,l,r]=e;return a.map((row,j)=>j<t||j>b?row:Array.from(row,(v,i)=>{const k=Math.min(i,19-i);return k<l||k>r?v:j===b?3:1}))});
+function spr(sp,x,base,o={}){const a=o.nap?SHUT[sp]:SPR[sp],h=a.length,fold=o.out&&NAP[sp]?NAP[sp][4]:-1;for(let j=0;j<h;j++)for(let i=0;i<20;i++){
   let v=a[j][i];
   if(OPEN[sp][j][i])continue;
-  if(o.inv)v=3-v;px(x+i,base-h+j+(o.squash&&j<h/2?1:0),v)}}
+  if(o.inv)v=3-v;px(x+i,base-h+j+(j<=fold?1:0),v)}}
 const SMALL={poo:["..#...","..##..",".#++#.","#++++#","######"],z:["###","..#",".#.","###"],skull:[".###.","#.#.#","#####",".#.#."],grave:["..####..",".#++++#.","#++##++#","#+####+#","#++##++#","#++##++#","#++++++#","########"]};
 const bit=(n,x,y)=>SMALL[n].forEach((r,j)=>[...r].forEach((c,i)=>c!=="."&&px(x+i,y+j,c==="#"?3:2)));
 function flush(){const c=["","#9fb077","#64754a","#1b2417"];cx.fillStyle="#b7c78f";cx.fillRect(0,0,640,420);for(let i=0;i<fb.length;i++)if(fb[i]){cx.fillStyle=c[fb[i]];cx.fillRect(i%W*10,(i/W|0)*10,9.4,9.4)}}
@@ -551,7 +557,7 @@ function draw(){f++;fb.fill(0);const G=38;
   else if(!stage()){const j=S.crack&&f%8<4?1:0;spr(0,22+j,G);for(let i=0;i<S.crack*3;i++)px(27+j+i%9,G-10-(i%2)+(i/9|0)*2,3)}
   else{let x=22;if(!slp&&!S.sick)x=22+Math.round(Math.sin(f/7)*9)-(S.poo?5:0);
     if(flash>0){flash--;if(flash%2)box(0,0,W,G,3)}
-    spr(S.sp,x,G-(slp||S.sick||f%4>1?0:1),{squash:slp&&f%6<3,inv:flash%2===1});
+    spr(S.sp,x,G-(slp||S.sick||f%4>1?0:1),{nap:slp||f%31<2||f%53<2,out:f%16<8,inv:flash%2===1});
     if(slp){box(x+23,G-20-(f>>2)%3,0,0,0);bit("z",Math.min(58,x+22),G-22-(f>>2)%3);bit("z",Math.min(60,x+27),G-28-(f>>2)%3)}
     if(S.sick)bit("skull",x+21,G-24+(f%6<3?1:0));
     for(let i=0;i<S.poo;i++)bit("poo",57-i%2*8,G-5-(i>1?6:0)+(i>1?0:0));
@@ -684,7 +690,7 @@ $("cards").innerHTML=CARDS.map(([t,p],i)=>`<section aria-label="Card ${i+1} of $
 $("dots").innerHTML=CARDS.map(()=>"<i></i>").join("");
 $("cards").querySelectorAll("canvas").forEach((c,i)=>{const g=c.getContext("2d"),[,,pets,mess,zs]=CARDS[i],put=(x,y,v)=>{if(v){g.fillStyle=["","#9fb077","#64754a","#1b2417"][v];g.fillRect(x*10,y*10,9.4,9.4)}},small=(n,x,y)=>SMALL[n].forEach((r,j)=>[...r].forEach((q,k)=>{if(q!==".")put(x+k,y+j,q==="#"?3:2)}));
   HEAP.forEach((h,x)=>{for(let y=0;y<h;y++)put(x,29-y,1)});for(let x=0;x<64;x++)put(x,30,3);for(let x=1;x<64;x+=4)put(x,32,2);
-  for(const [sp,x] of pets){const a=SPR[sp];a.forEach((r,y)=>r.forEach((v,k)=>{if(OPEN[sp][y][k])return;const X=x+k,Y=30-a.length+y;g.fillStyle="#b7c78f";g.fillRect(X*10,Y*10,10,10);put(X,Y,v)}))}
+  for(const [sp,x] of pets){const a=(zs?SHUT:SPR)[sp];a.forEach((r,y)=>r.forEach((v,k)=>{if(OPEN[sp][y][k])return;const X=x+k,Y=30-a.length+y;g.fillStyle="#b7c78f";g.fillRect(X*10,Y*10,10,10);put(X,Y,v)}))}
   for(const x of mess||[])small("poo",x,25);if(zs){small("z",36,9);small("z",41,3)}});
 function dealt(){const n=cardAt(),last=n===CARDS.length-1;[...$("dots").children].forEach((d,i)=>d.className=i===n?"on":"");$("iBack").textContent=n?"Back":"Skip";$("iNext").textContent=last?(S.sp?"Done":"Hatch my egg"):"Next"}
 const flip=n=>$("cards").scrollTo({left:n*$("cards").clientWidth,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
@@ -773,6 +779,6 @@ function boot(h){let had=0;try{const o=adopt(JSON.parse(localStorage.getItem(KEY
   document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick();after();pull();mailbox()}else if(C.on&&C.dirty)sync({},true)})}
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({S,r:$("rival").value}));
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
-if(location.hash==="#selftest")window.T={setAll,wants,get crew(){return crew},get line(){return line},get looks(){return looks},swapTo,tick,SPR,OPEN,SP,pack,unpack,duel,tidy,minute,power,get S(){return S},set S(v){S=v},clean,become,after,draw,adopt,forecast,get C(){return C},get mail(){return mail}};
+if(location.hash==="#selftest")window.T={spr,fb:()=>fb,setAll,wants,get crew(){return crew},get line(){return line},get looks(){return looks},swapTo,tick,SPR,OPEN,SP,pack,unpack,duel,tidy,minute,power,get S(){return S},set S(v){S=v},clean,become,after,draw,adopt,forecast,get C(){return C},get mail(){return mail}};
 }
 </script></body></html>
