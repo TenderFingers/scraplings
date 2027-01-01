@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Scraplings</title>
-<meta name="claude:search" content="A virtual pet game about little monsters hatched from junk electronics. Intro cards explain how to play the first time. Feed, train and clean up after up to three pets in real time, watch them evolve, then battle a linked friend by sending a challenge or swapping codes. Looks like a handheld toy with a green pixel screen in a red, brick or rusted casing. Also known as a V-Pet, digital pet, or monster-raising game.">
+<meta name="claude:search" content="A virtual pet game about little monsters hatched from junk electronics. Intro cards explain how to play the first time. Feed, train and clean up after up to three pets in real time, one at a time or all at once, watch them evolve, then battle a linked friend by sending a challenge or swapping codes. Looks like a handheld toy with a green pixel screen in a red, brick or rusted casing. Also known as a V-Pet, digital pet, or monster-raising game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#c93519">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/180.png">
@@ -46,6 +46,7 @@ body{min-height:100dvh}#toy{max-width:480px;margin:auto;padding:12px 16px 28px}
 #roster button{padding:4px 2px;font-size:13px;line-height:1.15}#roster .step{font-size:24px}
 #roster .pet{background:#8b977a;color:#1b2417;box-shadow:0 4px 0 #4d5742;display:grid;justify-items:center;gap:2px;align-content:center;min-height:68px;overflow-wrap:anywhere}
 #roster .pet canvas{width:40px;height:40px;opacity:.7}#roster .pet[aria-pressed=true]{background:var(--lcd);outline:3px solid var(--key);outline-offset:0}#roster .pet[aria-pressed=true] canvas{opacity:1}
+#roster .pet{position:relative}#roster .pet.awake{background:var(--lcd)}#roster .pet.awake canvas{opacity:1}#roster .pet i{position:absolute;top:-7px;right:-5px;width:24px;height:24px;border-radius:12px;background:var(--key);color:#2b1503;border:2px solid #2b1503;font:800 15px/20px inherit;font-style:normal;text-align:center}
 #roster .pet:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #lcd{touch-action:pan-y}
 #big{width:100%;margin-top:20px;font-size:19px;min-height:58px}
@@ -65,7 +66,7 @@ body{min-height:100dvh}#toy{max-width:480px;margin:auto;padding:12px 16px 28px}
 <button id="kFeed">Feed</button><button id="kSnack">Snack</button><button id="kTrain">Train</button><button id="kFight">Fight</button>
 <button id="kClean">Clean</button><button id="kHeal">Heal</button><button id="kLight">Lights</button><button id="kStats">Stats</button>
 </div>
-<nav id="menu" aria-label="More"><button id="mBook" class="alt">Scrap book</button><button id="mSave" class="alt">Saves</button><button id="mHelp" class="alt">Help</button></nav>
+<nav id="menu" aria-label="More"><button id="mBook" class="alt">Scrap book</button><button id="mSave" class="alt">Settings</button><button id="mHelp" class="alt">Help</button></nav>
 <div id="nosave" hidden>This browser isn't letting the game save. Open the link in Safari or Chrome, outside private browsing.</div>
 </main>
 
@@ -97,6 +98,7 @@ h3{font-size:18px;margin:0 0 8px}
 .wide,textarea{width:100%;background:#fff;color:#2b1503;border:2px solid #b08a72;margin-bottom:12px}textarea{min-height:76px;font-size:16px}
 #cloud .code{font-size:20px;line-height:1.5;padding:12px 6px}#dSave>div+div{border-top:2px solid #d9b99f;margin-top:18px;padding-top:16px}
 #dBook>[data-x],#dSave>[data-x],#dHelp>[data-x]{position:sticky;bottom:0;z-index:1;box-shadow:0 4px 0 #a86a00,0 0 0 8px var(--pale),0 20px 0 8px var(--pale)}.calm h2:focus{outline:0}
+#pace{border:0;padding:0;margin:0}#pace legend{font-size:18px;font-weight:700;padding:0;margin-bottom:8px}#pace label{display:flex;gap:12px;align-items:flex-start;background:#fff;border:2px solid #b08a72;border-radius:14px;padding:12px;margin-bottom:10px;font-weight:400;cursor:pointer}#pace label:has(:checked){border-color:#2b1503;background:var(--key)}#pace b{display:block}#pace input{width:22px;height:22px;min-height:0;margin:2px 0 0;padding:0;flex:none;accent-color:#2b1503}#paceMsg{margin:0}#paceMsg:empty{display:none}
 #dHelp ul{margin:0 0 14px;padding-left:20px}#dHelp li{margin-bottom:8px}
 #dIntro{padding:0;overflow:hidden;background:var(--pale)}
 #cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;outline-offset:-4px}#cards::-webkit-scrollbar{display:none}
@@ -110,8 +112,12 @@ h3{font-size:18px;margin:0 0 8px}
 <dialog id="dIntro" class="calm" aria-labelledby="hI0"><div id="cards" tabindex="0" role="group" aria-label="How to play"></div>
 <div id="dots" aria-hidden="true"></div><div id="deal"><button id="iBack" class="alt">Skip</button><button id="iNext">Next</button></div></dialog>
 <dialog id="dBook" class="calm" aria-labelledby="hB"><h2 id="hB" tabindex="-1" autofocus>Scrap book</h2><p id="found" style="margin:0"></p><div id="dex"></div><button class="full" data-x>Close</button></dialog>
-<dialog id="dSave" class="calm" aria-labelledby="hV"><h2 id="hV" tabindex="-1" autofocus>Saves and alerts</h2>
-<div id="cloud" hidden><div id="cOff"><p>Keep a copy of your pet online, so a wiped browser or a new phone can't kill it. No account needed.</p>
+<dialog id="dSave" class="calm" aria-labelledby="hV"><h2 id="hV" tabindex="-1" autofocus>Settings</h2>
+<div><fieldset id="pace"><legend>Your three pets</legend>
+<label><input type="radio" name="pace" value="0"><span><b>One at a time</b>Only the pet you've picked gets hungry, ages and evolves. The others are paused.</span></label>
+<label><input type="radio" name="pace" value="1"><span><b>All three at once</b>All of them get hungry, age and evolve, so all of them need looking after.</span></label></fieldset>
+<p id="paceMsg" role="status"></p></div>
+<div id="cloud" hidden><h3>Cloud save and alerts</h3><div id="cOff"><p>Keep a copy of your pets online, so a wiped browser or a new phone can't kill them. No account needed.</p>
 <button id="cOn">Turn on cloud save</button>
 <p style="margin:20px 0 6px"><label for="cIn">Got a recovery code?</label></p>
 <input id="cIn" class="wide" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30">
@@ -121,7 +127,7 @@ h3{font-size:18px;margin:0 0 8px}
 <p style="margin:20px 0 6px"><label for="cMode">Alert me about</label></p>
 <select id="cMode" class="wide"><option value="all">Everything</option><option value="urgent">Emergencies only</option></select>
 <button id="cPush">Turn on alerts</button>
-<p style="margin:20px 0 6px"><b>Phone widget</b></p><p>A view code lets a widget show your pet. It can only look, so it's safe to share.</p>
+<p style="margin:20px 0 6px"><b>Phone widget</b></p><p>A view code lets a widget show your pets. It can only look, so it's safe to share.</p>
 <div class="code small" id="vCode" hidden></div><button id="bView" class="alt">Get view code</button></div>
 <p id="cMsg" role="status" style="margin-top:14px"></p></div>
 <div><h3>Copy a save by hand</h3>
@@ -153,15 +159,19 @@ h3{font-size:18px;margin:0 0 8px}
 <li>Nobody around? Spar with a stray.</li></ul></details>
 <details><summary>Three pets</summary><ul>
 <li>You can keep three. Tap one, use the arrows, or swipe the screen to switch.</li>
-<li>Only the pet you've picked gets hungry, ages or evolves. The other two are frozen until you pick them.</li></ul></details>
-<details><summary>Saves, alerts and the widget</summary><ul>
+<li>You choose how they live, under Settings.</li>
+<li><b>One at a time:</b> only the pet you've picked gets hungry, ages and evolves. The other two are paused until you pick them.</li>
+<li><b>All three at once:</b> they're all active, so all three need food, cleaning and lights out. A <b>!</b> shows which one wants something.</li>
+<li>Switch whenever you like. A paused pet picks up right where it left off.</li>
+<li>Friends always fight the pet you've picked.</li></ul></details>
+<details><summary>Cloud save, alerts and the widget</summary><ul>
 <li>Cloud save keeps all three pets online. Your recovery code brings them back on any phone, so keep it private.</li>
-<li>Alerts tell you when your pet needs something. On iPhone, add the game to your Home Screen first and open it from the icon.</li>
-<li>A view code lets a phone widget show your pet. It can only look.</li></ul></details>
+<li>Alerts tell you when any active pet needs something. On iPhone, add the game to your Home Screen first and open it from the icon.</li>
+<li>A view code lets a phone widget show your pets. It can only look. With all three active, the widget can flip between them. Otherwise it shows the one you've picked.</li></ul></details>
 <button id="bIntro" class="alt full">Show the intro cards</button><button class="full" data-x>Close</button></dialog>
 <dialog id="dFight" aria-labelledby="hF"><h2 id="hF">Fight</h2>
 <div id="pals"></div><p class="err" id="pErr" role="alert"></p>
-<div id="needC"><p>Turn on cloud save to challenge a friend with one tap. Your recovery code will be under "Saves".</p><button id="bNeed" class="full" style="margin:0 0 14px">Turn on cloud save</button></div>
+<div id="needC"><p>Turn on cloud save to challenge a friend with one tap. Your recovery code will be under "Settings".</p><button id="bNeed" class="full" style="margin:0 0 14px">Turn on cloud save</button></div>
 <details id="dLink"><summary>Link a friend</summary>
 <p><label for="pName">Your name</label></p><input id="pName" maxlength="14" autocomplete="off" placeholder="What your friend sees">
 <p>Your friend code. It's safe to share.</p><div class="code small" id="fCode"></div><button id="bFc" class="alt">Copy friend code</button>
@@ -447,28 +457,36 @@ const OPEN=SPR.map(a=>{const h=a.length,o=a.map(r=>r.map(()=>false)),q=[];for(le
 const MIN=6e4,HOUR=36e5,DAY=864e5;
 
 // ---------- state ----------
-const KEY="scraplings1",clean=(gen=1,bonus=0)=>({v:1,sp:0,crack:0,born:0,since:0,last:Date.now(),hun:3,pep:3,poo:0,sick:0,lite:1,m:0,eff:0,sEff:0,b:0,w:0,tb:0,tw:0,gen,bonus,bed:23,hT:0,pT:0,oT:0,empty:0,sickM:0,mess:0,glare:0,snk:0,sT:0,dead:0,why:"",code:"",used:[],dex:[0],pid:0,slot:0,bench:[null,null,null]});
+const KEY="scraplings1",clean=(gen=1,bonus=0)=>({v:1,sp:0,crack:0,born:0,since:0,last:Date.now(),hun:3,pep:3,poo:0,sick:0,lite:1,m:0,eff:0,sEff:0,b:0,w:0,tb:0,tw:0,gen,bonus,bed:23,hT:0,pT:0,oT:0,empty:0,sickM:0,mess:0,glare:0,snk:0,sT:0,dead:0,why:"",code:"",used:[],dex:[0],pid:0,slot:0,all:0,bench:[null,null,null]});
 let mail={fc:"",name:"",friends:[],in:[],out:[],fights:[]};const palName=fc=>(mail.friends.find(f=>f.fc===fc)||{}).name||"Your friend";
 let S=clean(),canSave=true,note="",flash=0,anim=null;
-// S is the pet you've picked. The other two wait in S.bench, frozen, and time doesn't touch them.
-// The scrap book and the list of settled fights are shared, so they stay with S.
-const strip=({bench,slot,dex,used,...pet})=>pet;
-const putIn=(pet,slot,bench)=>{const b=bench.slice();b[slot]=null;return{...pet,slot,bench:b}};
+// S is the pet you've picked. The other two are in S.bench. With S.all off they're paused and time doesn't touch them.
+// With S.all on, the clock runs for all three.
+// The scrap book, the list of settled fights and that choice are shared, so they stay with S.
+const strip=({bench,slot,dex,used,all,...pet})=>pet;
+const putIn=(pet,slot,bench)=>{const b=bench.slice();b[slot]=null;return{...pet,all:S.all,slot,bench:b}};
 function swapTo(i){i=(i+3)%3;if(i===S.slot||anim||document.querySelector("dialog[open]"))return;tick();const now=Date.now(),b=S.bench.slice(),old=S;
-  b[old.slot]=old.sp||old.crack?strip(old):null;const p=b[i],n=p?{...clean(),...p}:{...clean(),bed:old.bed},gone=p?Math.max(0,now-n.last):0;
-  for(const k of["born","since","dead"])if(n[k])n[k]+=gone; // skip the time it spent frozen
-  n.last=now;n.dex=old.dex;n.used=old.used;S=putIn(n,i,b);if(!S.lite&&!asleep())S.lite=1;note="";flash=0;after();touch()}
+  b[old.slot]=old.sp||old.crack?strip(old):null;const p=b[i],n=p?{...clean(),...p}:{...clean(),bed:old.bed};if(!S.all)thaw(n,now);
+  n.dex=old.dex;n.used=old.used;S=putIn(n,i,b);note="";flash=0;after();touch()}
+// wake a paused pet: skip the time it spent paused
+function thaw(p,now){const gone=Math.max(0,now-p.last);for(const k of["born","since","dead"])if(p[k])p[k]+=gone;p.last=now;if(!p.lite&&!sleepy(p,now))p.lite=1;return p}
+// run fn with each of the other pets in place of S
+function others(fn){const me=S,n0=note,f0=flash;me.bench.forEach((p,i)=>{if(!p)return;S={...clean(),...p,dex:me.dex,used:me.used,all:me.all,slot:i};try{fn(i);me.bench[i]=strip(S)}finally{S=me}});note=n0;flash=f0}
+function setAll(on){tick();const now=Date.now();if(on&&!S.all)S.bench.forEach(p=>p&&thaw(p,now));S.all=on?1:0;rosterKey="";after();touch()}
 function adopt(o,inner){ // accept only known fields of the right kind
   if(!o||o.v!==1||!SP[o.sp])return null;const n=clean();
   n.slot=[0,1,2].includes(o.slot)?o.slot:0;if(!inner&&Array.isArray(o.bench))n.bench=[0,1,2].map(i=>{const p=i===n.slot?null:adopt(o.bench[i],1);return p&&strip(p)});
   for(const k in n){if(k==="slot"||k==="bench")continue;const a=n[k],b=o[k];
     if(Array.isArray(a)){if(Array.isArray(b))n[k]=b.filter(x=>k==="dex"?SP[x]:/^[0-9A-Z]{8}$/.test(x)).slice(-60)}
     else if(typeof a===typeof b&&(typeof a==="string"?b.length<90:Number.isFinite(b)))n[k]=b}
-  n.hun=Math.max(0,Math.min(4,n.hun|0));n.pep=Math.max(0,Math.min(4,n.pep|0));n.poo=Math.max(0,Math.min(4,n.poo|0));n.bed=((n.bed|0)%24+24)%24;if(!n.pid)n.pid=n.born;
+  n.hun=Math.max(0,Math.min(4,n.hun|0));n.pep=Math.max(0,Math.min(4,n.pep|0));n.poo=Math.max(0,Math.min(4,n.poo|0));n.bed=((n.bed|0)%24+24)%24;n.all=n.all?1:0;if(!n.pid)n.pid=n.born;
   if(n.code&&!unpack(n.code))n.code="";return n}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canSave=false}$("nosave").hidden=canSave}
 const stage=()=>SP[S.sp][1];
-const asleep=(t=Date.now())=>stage()>1&&!S.dead&&(new Date(t).getHours()-S.bed+24)%24<8;
+const sleepy=(p,t=Date.now())=>SP[p.sp][1]>1&&!p.dead&&(new Date(t).getHours()-p.bed+24)%24<8;
+const asleep=(t=Date.now())=>sleepy(S,t);
+// what a pet wants from you right now, if anything
+const wants=p=>!p||!p.sp||p.dead?"":p.sick?"is sick":!p.hun?"is starving":p.poo>1?"has made a mess":sleepy(p)&&p.lite?"is trying to sleep with the lights on":"";
 function power(){const st=stage();if(!st)return 0;let p=SP[S.sp][3]+Math.min(S.eff,CAP[st])+S.bonus;if(S.sick)p*=.8;if(!S.hun)p*=.9;return Math.max(1,Math.min(400,Math.round(p)))}
 function become(sp,t){S.sp=sp;S.since=t;S.m=S.sEff=S.b=S.w=0;if(!S.dex.includes(sp))S.dex.push(sp);note=`It turned into ${SP[sp][0]}!`;flash=8}
 function next(t){const st=stage(),age=t-S.since;
@@ -491,7 +509,9 @@ function minute(t){
   if(S.sick){if(++S.sickM>=960)return die("It never got its medicine.",t)}else S.sickM=0;
   if(t-S.born>MAX[stage()]*DAY)return die("It died of old age, well looked after.",t);
   next(t)}
-function tick(){const now=Date.now();if(S.last>now)S.last=now;
+function tick(){tickOne();if(S.all)others(i=>{const was=S.sp;tickOne();if(S.sp!==was)news=SP[was][0]+" turned into "+SP[S.sp][0]+"!"});if(news){const t=news;news="";setTimeout(()=>{note=t;ui();clearTimeout(noteT);noteT=setTimeout(()=>{note="";ui()},6000)})}}
+let news="";
+function tickOne(){const now=Date.now();if(S.last>now)S.last=now;
   if(!stage()||S.dead){S.last=now;return}
   if(now-S.last>30*DAY)S.last=now-30*DAY;
   while(now-S.last>=MIN&&!S.dead){S.last+=MIN;minute(S.last)}}
@@ -553,8 +573,9 @@ const dur=ms=>ms<HOUR?Math.max(1,Math.floor(ms/MIN))+" min":ms<2*DAY?Math.floor(
 function mood(){if(anim)return"Fight!";if(S.dead)return S.why+" It lived "+dur(S.dead-S.born)+".";
   if(!stage())return S.crack?"Something's scratching. Keep tapping.":"An egg made of junk. Tap it.";
   if(note)return note;const n=SP[S.sp][0];if(mail.in.length)return palName(mail.in[0].fc)+" wants a fight.";
-  if(S.sick)return n+" is sick. It needs medicine.";if(asleep())return S.lite?n+" is trying to sleep. Hit the lights.":n+" is asleep.";
-  if(!S.hun)return n+" is starving.";if(S.poo>1)return n+" would like you to deal with that.";if(!S.pep)return n+" is worn out. A snack would help.";
+  if(S.sick)return n+" is sick. It needs medicine.";if(asleep()&&S.lite)return n+" is trying to sleep. Hit the lights.";
+  if(!S.hun&&!asleep())return n+" is starving.";if(S.poo>1&&!asleep())return n+" would like you to deal with that.";const o=S.all&&S.bench.findIndex(p=>wants(p));if(S.all&&o>=0)return SP[S.bench[o].sp][0]+" "+wants(S.bench[o])+". Tap it below.";
+  if(asleep())return n+" is asleep.";if(!S.pep)return n+" is worn out. A snack would help.";
   if(!S.lite)return"It's awake in the dark.";if(S.hun<3)return n+" is getting hungry.";return n+" is doing fine."}
 function ui(){const st=stage(),live=st&&!S.dead;$("msg").textContent=mood();pips("hun",live?S.hun:0);pips("pep",live?S.pep:0);$("pwr").textContent=live?power():"–";
   $("gen").textContent=live?SP[S.sp][0]+", gen "+S.gen:"Gen "+S.gen;$("keys").hidden=!live;$("big").hidden=!!live;$("big").textContent=S.dead?"Start the next egg":"Tap the egg";
@@ -562,10 +583,10 @@ function ui(){const st=stage(),live=st&&!S.dead;$("msg").textContent=mood();pips
   $("kHeal").className=S.sick?"hot":"";$("kClean").className=S.poo>1?"hot":"";$("kFeed").className=S.hun<2?"hot":"";$("kLight").className=z&&S.lite?"hot":"";$("kFight").className=mail.in.length?"hot":""}
 let rosterKey="";
 function roster(){document.documentElement.dataset.slot=S.slot;document.querySelector("meta[name=theme-color]").content=["#c93519","#1b1b22","#7c4424"][S.slot];
-  const all=[0,1,2].map(i=>i===S.slot?S:S.bench[i]),k=S.slot+all.map(p=>p?p.sp+":"+!!p.dead+!!p.crack:"-").join();if(k===rosterKey)return;rosterKey=k;
+  const all=[0,1,2].map(i=>i===S.slot?S:S.bench[i]),k=S.slot+":"+S.all+all.map(p=>p?p.sp+":"+!!p.dead+!!p.crack+(S.all?wants(p):""):"-").join();if(k===rosterKey)return;rosterKey=k;
   all.forEach((p,i)=>{const b=$("r"+i),on=i===S.slot,live=p&&p.sp&&!p.dead,name=!p||!p.sp?(p&&p.crack?"Egg":"Empty"):p.dead?"Gone":SP[p.sp][0],c=document.createElement("canvas"),g=c.getContext("2d");c.width=c.height=20;
     const rows=p&&p.dead?SMALL.grave.map(r=>[...r].map(x=>({"#":3,"+":2}[x]||0))):SPR[p?p.sp:0],w=rows[0].length;rows.forEach((r,y)=>r.forEach((v,x)=>{if(v){g.fillStyle=["","#9fb077","#64754a","#1b2417"][v];g.fillRect((20-w)/2+x,20-rows.length+y,1,1)}}));
-    b.replaceChildren(c,name);b.setAttribute("aria-pressed",on);b.setAttribute("aria-label","Pet "+(i+1)+", "+name+(on?", active":live?", frozen":""))})}
+    const need=S.all&&!on?wants(p):"";b.classList.toggle("awake",!!S.all&&!!live);b.replaceChildren(c,name);if(need){const e=document.createElement("i");e.textContent="!";b.append(e)}b.setAttribute("aria-pressed",on);b.setAttribute("aria-label","Pet "+(i+1)+", "+name+(on?", picked":!live?"":!S.all?", paused":need?", "+need:", active"))})}
 let dexKey="";
 function dex(){const k=S.dex.join();if(k===dexKey)return;dexKey=k;$("dex").innerHTML=SP.map((s,i)=>i?`<div><canvas width="80" height="80" data-i="${i}"></canvas>${S.dex.includes(i)?`${s[0]}<small>${STAGE[s[1]]}, ${TYPE[s[2]]}</small>`:`Unknown<small>${STAGE[s[1]]}</small>`}</div>`:"").join("");
   $("dex").querySelectorAll("canvas").forEach(c=>{const g=c.getContext("2d"),a=SPR[+c.dataset.i],known=S.dex.includes(+c.dataset.i);a.forEach((r,j)=>r.forEach((v,x)=>{if(!v)return;g.fillStyle=known?["","#9fb077","#64754a","#1b2417"][v]:"#8fa168";g.fillRect(x*4,(20-a.length+j)*4,4,4)}))})}
@@ -611,7 +632,7 @@ $("bSpar").onclick=()=>{tick();if(S.dead||asleep())return $("sErr").textContent=
   const tag=()=>Math.random()*32768|0;begin(unpack(pack(S.sp,p,tag())),unpack(pack(sp,Math.max(1,Math.round(p*(.7+Math.random()*.4))),tag())),false)};
 function begin(me,foe,friend,link){const r=duel(me,foe,link?link.seed:""),old=me.code;$("dFight").close();let hurt=false;
   if(link)S.used=[...S.used,link.id].slice(-60);
-  const t=!link||S.pid===link.pid?S:S.bench.find(p=>p&&p.pid===link.pid); // the pet that was locked in, even if it's frozen now
+  const t=!link||S.pid===link.pid?S:S.bench.find(p=>p&&p.pid===link.pid); // the pet that was locked in, even if it's paused now
   if(t&&!t.dead&&t.sp){t.tb++;t.b++;if(r.win){t.tw++;t.w++;t.eff++}if(t.pep)t.pep--;hurt=!r.win&&r.loser===0&&!t.sick;if(hurt)t.sick=1}if(friend)S.code="";
   if(!S.dex.includes(foe.sp))S.dex.push(foe.sp);
   const w=r.win?0:1,hits=[];for(let i=0;i<r.loser;i++)hits.push([w,1],[1-w,1]);hits.push([1-w,0],[w,1]);while(hits.filter(h=>h[0]===w&&h[1]).length<3)hits.push([w,1]);
@@ -627,7 +648,7 @@ let sure=0;$("bLoad").onclick=e=>{let o=null;try{o=adopt(JSON.parse(atob($("save
   const full=o.bench.some(Boolean);if(!full&&o.pid&&S.bench.some(p=>p&&p.pid===o.pid)){$("saveMsg").textContent="That pet is already in another slot.";return}
   const busy=full?[S,...S.bench].some(p=>p&&p.sp):stage()>0;
   if(busy&&!sure){sure=1;e.target.textContent=full?"Replace all my pets":"Replace this pet";$("saveMsg").textContent=full?"This save holds a whole roster and overwrites all three slots. Tap again to do it.":"This overwrites the pet you've picked. Tap again to do it, or pick an empty slot first.";setTimeout(()=>{sure=0;e.target.textContent="Load save"},6000);return}
-  sure=0;e.target.textContent="Load save";if(!full){o.dex=[...new Set([...S.dex,...o.dex])];o.used=[...new Set([...S.used,...o.used])].slice(-60);o=putIn(o,S.slot,S.bench)}S=o;tick();after();touch();$("saveMsg").textContent="Loaded."};
+  sure=0;e.target.textContent="Load save";if(!full){o.dex=[...new Set([...S.dex,...o.dex])];o.used=[...new Set([...S.used,...o.used])].slice(-60);o=putIn(o,S.slot,S.bench)}S=o;tick();after();touch();paceUI();$("saveMsg").textContent="Loaded."};
 // ---------- linked friends ----------
 const LINK=()=>API&&C.on;let mBusy=0;
 async function post(b){const r=await fetch(API+"/mail",{method:b?"POST":"GET",headers:{"x-pet":C.id,"content-type":"application/json"},body:b&&JSON.stringify(b)}),d=await r.json();if(!r.ok)throw Error(r.status===409?d.error:"Your pet isn't saved online yet. Try again in a moment.");mail=d;ui();palUI();playFights();return d}
@@ -657,7 +678,7 @@ const CARDS=[["Meet your Scrapling","It came out of a pile of junk electronics, 
 ["Look after it","Clean up its messes, heal it when it's sick, and turn off the lights at bedtime. Slip up and it counts as a care mistake. Ignore it for a day and it can die.",[[2,14]],[38,45],1],
 ["Watch it change","Training, fights and care mistakes decide what it grows into. It changes after 30 minutes, again after a day, and once more if you've earned it.",[[1,1],[2,22],[4,43]]],
 ["Pick a fight","Link up with a friend once, then challenge them any time. Both pets lock in when the challenge is sent. Spark beats Sludge, Sludge beats Rust, Rust beats Spark.",[[4,7],[5,37]]],
-["Keep three","You have three slots, and only the pet you've picked gets hungry or ages. The others stay frozen. Turn on cloud save under Saves so a lost phone can't take them.",[[8,1],[6,22],[7,43]]]];
+["Keep three","You have three slots. Raise them one at a time, with the others paused, or keep all three active at once. It starts as one at a time, and you can change it in Settings. Turn on cloud save there too, so a lost phone can't take them.",[[8,1],[6,22],[7,43]]]];
 const IK="scraplings-intro",cardAt=()=>Math.round($("cards").scrollLeft/$("cards").clientWidth);
 $("cards").innerHTML=CARDS.map(([t,p],i)=>`<section aria-label="Card ${i+1} of ${CARDS.length}"><canvas width="640" height="340" aria-hidden="true"></canvas><h2 id="hI${i}">${t}</h2><p>${p}</p>${i?"":'<button id="iOld" class="alt" style="background:#fff">I already have a pet</button>'}</section>`).join("");
 $("dots").innerHTML=CARDS.map(()=>"<i></i>").join("");
@@ -671,10 +692,12 @@ $("cards").onscroll=dealt;$("iNext").onclick=()=>{const n=cardAt();n<CARDS.lengt
 $("cards").onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();flip(cardAt()+d)}};
 const intro=()=>{$("dIntro").showModal();$("cards").scrollLeft=0;dealt();$("iNext").focus()};
 $("dIntro").addEventListener("close",()=>{try{localStorage.setItem(IK,"1")}catch(e){}});
-$("iOld").onclick=()=>{$("dIntro").close();$("dSave").showModal()};
+$("iOld").onclick=()=>{$("dIntro").close();settings();$("cloud").scrollIntoView()};
 $("bIntro").onclick=()=>{$("dHelp").close();intro()};
 $("mBook").onclick=()=>{$("found").textContent=S.dex.filter(Boolean).length+" of 12 found.";$("dBook").showModal()};
-$("mSave").onclick=()=>$("dSave").showModal();$("mHelp").onclick=()=>$("dHelp").showModal();
+const paceUI=()=>{document.querySelectorAll("[name=pace]").forEach(r=>r.checked=+r.value===S.all)};
+document.querySelectorAll("[name=pace]").forEach(r=>r.onchange=()=>{setAll(+r.value);paceUI();$("paceMsg").textContent=S.all?"All three are active now. Each one picks up where it left off.":"Only the pet you've picked is active now. The others are paused."});
+const settings=()=>{paceUI();$("paceMsg").textContent="";$("dSave").showModal()};$("mSave").onclick=settings;$("mHelp").onclick=()=>$("dHelp").showModal();
 $("bNeed").onclick=async()=>{$("cOn").click();for(let i=0;i<60&&!C.rev;i++)await new Promise(r=>setTimeout(r,100));if(C.on){await mailbox();palUI();$("dLink").open=true;$("dCode").open=false}else $("pErr").textContent="Can't reach the server. Try again in a minute."};
 $("bFc").onclick=e=>{if(mail.fc){copy(show(mail.fc),e.target,$("fCode"));setTimeout(()=>e.target.textContent="Copy friend code",2500)}};
 const fours=c=>c.match(/.{4}/g).join("-");
@@ -690,13 +713,17 @@ const keepC=()=>{try{localStorage.setItem(CK,JSON.stringify(C))}catch(e){}};
 const cSay=t=>{$("cMsg").textContent=t};
 const call=(id,body,keep)=>fetch(API+"/pet",{method:body?"PUT":"GET",headers:{"x-pet":id,"content-type":"application/json"},body:body&&JSON.stringify(body),keepalive:!!keep});
 function touch(){if(!C.on)return;C.dirty=1;keepC();clearTimeout(pushT);pushT=setTimeout(()=>sync(),1200)}
-function take(d){const o=adopt(d.state);if(!o)return false;S=o;C.rev=d.rev;C.mode=d.mode==="urgent"?"urgent":"all";C.dirty=0;keepC();tick();after();cloudUI();return true}
+function take(d){const o=adopt(d.state);if(!o)return false;S=o;C.rev=d.rev;C.mode=d.mode==="urgent"?"urgent":"all";C.dirty=0;keepC();tick();after();cloudUI();paceUI();return true}
 // Play the pet forward with nobody touching it, and note when it will want something.
+let crew=[]; // with all three awake, the same thing for each slot
 let looks=[]; // its full status as time passes, for the phone widget
 let line=[]; // what this pet will be, and its PWR, as time passes: lets the server lock it in for a challenge
-function forecast(){line=[];looks=[];let lk=null,sk="";const see=t=>{const v=[S.dead?-1:S.sp,S.dead||!stage()?0:power(),S.hun,S.pep,S.poo,S.sick?1:0,asleep(t)?1:0,S.lite?1:0],k=v.join();if(k!==sk&&looks.length<200){sk=k;looks.push([t,...v])}};see(S.last);if(!stage()||S.dead){line=[{t:0,code:""}];return[]}const real=S,n0=note,f0=flash,out=[],mark=t=>{const k=S.dead||!stage()?"":S.sp+":"+power();if(k!==lk){lk=k;line.push({t,code:k&&lock()})}},add=(t,text,urgent)=>{if(urgent||C.mode==="all")out.push({t,text})};
+function forecast(){const kinds=[S,...S.bench].filter(p=>p&&p.sp).map(p=>p.sp),tag=()=>S.all&&kinds.filter(x=>x===S.sp).length>1?" in slot "+(S.slot+1):"";crew=[];const out=foresee(tag());
+  if(S.all){const l=line,k=looks;crew=[null,null,null];if(S.sp||S.crack)crew[S.slot]=k;const me=S;S=structuredClone(S);others(i=>{out.push(...foresee(tag()));crew[i]=looks});S=me;line=l;looks=k}
+  return out.sort((a,b)=>a.t-b.t).slice(0,60)}
+function foresee(tag){line=[];looks=[];let lk=null,sk="";const see=t=>{const v=[S.dead?-1:S.sp,S.dead||!stage()?0:power(),S.hun,S.pep,S.poo,S.sick?1:0,asleep(t)?1:0,S.lite?1:0],k=v.join();if(k!==sk&&looks.length<200){sk=k;looks.push([t,...v])}};see(S.last);if(!stage()||S.dead){line=[{t:0,code:""}];return[]}const real=S,n0=note,f0=flash,out=[],mark=t=>{const k=S.dead||!stage()?"":S.sp+":"+power();if(k!==lk){lk=k;line.push({t,code:k&&lock()})}},add=(t,text,urgent)=>{if(urgent||C.mode==="all")out.push({t,text})};
   S=structuredClone(S); // work on a copy, never the live pet
-  let t=S.last;mark(0);for(let i=0;i<2880&&!S.dead&&out.length<50;i++){const p={...S},z=asleep(t);t+=MIN;minute(t);mark(t);see(t);const n=SP[p.sp][0],kid=stage()>1;
+  let t=S.last;mark(0);for(let i=0;i<2880&&!S.dead&&out.length<50;i++){const p={...S},z=asleep(t);t+=MIN;minute(t);mark(t);see(t);const n=SP[p.sp][0]+tag,kid=stage()>1;
     if(S.dead){add(t,n+" didn't make it. "+S.why,1);break}
     if(S.sp!==p.sp){add(t,n+" is changing into something. Go look.");continue}
     if(kid&&S.hun===1&&p.hun===2)add(t,n+" is getting hungry.");
@@ -709,7 +736,7 @@ function forecast(){line=[];looks=[];let lk=null,sk="";const see=t=>{const v=[S.
     if(kid&&!z&&asleep(t)&&S.lite)add(t,n+" is trying to sleep. Hit the lights.")}
   S=real;note=n0;flash=f0;return out}
 async function sync(extra={},keep){if(!C.on||!API)return false;if(busy){again=1;return false}busy=1;clearTimeout(pushT);let ok=false;
-  try{tick();const sent=C.dirty;C.dirty=0;const r=await call(C.id,{base:C.rev,state:S,mode:C.mode,alerts:forecast(),line,looks,...extra},keep),d=await r.json();
+  try{tick();const sent=C.dirty;C.dirty=0;const r=await call(C.id,{base:C.rev,state:S,mode:C.mode,alerts:forecast(),line,looks,crew,...extra},keep),d=await r.json();
     if(r.ok){C.rev=d.rev;C.v=3;ok=d;cSay("Saved online.")}
     else if(r.status===409){if(blocked()){C.dirty=1}else{take(d);cSay("Loaded a newer save from your other device.")}if(extra.sub||extra.unsub){busy=0;return sync(extra)}}
     else{C.dirty=sent;cSay(d.error==="full"?"The server has all the pets it can hold.":"The server didn't accept that save.")}
@@ -746,6 +773,6 @@ function boot(h){let had=0;try{const o=adopt(JSON.parse(localStorage.getItem(KEY
   document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick();after();pull();mailbox()}else if(C.on&&C.dirty)sync({},true)})}
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({S,r:$("rival").value}));
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
-if(location.hash==="#selftest")window.T={swapTo,tick,SPR,OPEN,SP,pack,unpack,duel,tidy,minute,power,get S(){return S},set S(v){S=v},clean,become,after,draw,adopt,forecast,get C(){return C},get mail(){return mail}};
+if(location.hash==="#selftest")window.T={setAll,wants,get crew(){return crew},get line(){return line},get looks(){return looks},swapTo,tick,SPR,OPEN,SP,pack,unpack,duel,tidy,minute,power,get S(){return S},set S(v){S=v},clean,become,after,draw,adopt,forecast,get C(){return C},get mail(){return mail}};
 }
 </script></body></html>

@@ -61,6 +61,8 @@ assert.match((await go()).d.error, /living pet/); assert.deepEqual((await m(P, {
 const seen = [[1, 2, 30, 4, 3, 1, 0, 0, 1]]; await req("PUT", { base: 3, state: { v: 1 }, looks: [...seen, ["x"], [1, 2]] }, Q);
 const vc = (await m(Q, { op: "view" })).d.vc; assert.match(vc, /^[0-9A-Z]{16}$/); assert.equal((await m(Q, { op: "view" })).d.vc, vc);
 const peek = c => worker.fetch(new Request("https://x/view/" + c), env).then(async r => ({ s: r.status, d: await r.json() }));
-assert.deepEqual((await peek(vc)).d, { looks: seen, slot: 0, fights: [] }); assert.equal((await peek("0".repeat(16))).s, 404);
-let full = 0; for (let i = 0; i < 30; i++) full += (await req("PUT", { base: 0, state: { v: 1 } }, ID.slice(0, 18) + String(i + 10))).s === 403; assert.equal(full, 8);
+assert.deepEqual((await peek(vc)).d, { looks: seen, crew: [], slot: 0, fights: [] }); assert.equal((await peek("0".repeat(16))).s, 404);
+const A3 = "3".repeat(20); await req("PUT", { base: 0, state: { v: 1, slot: 2 }, looks: seen, crew: [seen, null, [[1, 2], ...seen]] }, A3);
+assert.deepEqual((await peek((await req("POST", { op: "view" }, A3, "/mail")).d.vc)).d.crew, [seen, null, seen]);
+let full = 0; for (let i = 0; i < 30; i++) full += (await req("PUT", { base: 0, state: { v: 1 } }, ID.slice(0, 18) + String(i + 10))).s === 403; assert.equal(full, 9);
 globalThis.fetch = realFetch; console.log("server tests passed");

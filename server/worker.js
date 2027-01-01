@@ -22,7 +22,7 @@ export default {
       const id = req.headers.get("x-pet") || "";
       if (!/^[0-9A-HJKMNP-TV-Z]{20}$/.test(id)) return reply({ error: "bad code" }, 400);
       const body = req.method === "PUT" ? await req.text() : undefined;
-      if (body && body.length > 40000) return reply({ error: "too big" }, 413);
+      if (body && body.length > 70000) return reply({ error: "too big" }, 413);
       const r = await env.PETS.get(env.PETS.idFromName("pet:" + id)).fetch("https://do/pet", { method: req.method, body });
       return reply(await r.json(), r.status);
     }
@@ -33,7 +33,7 @@ export default {
       const r = await ask(env, "pet:" + id, "/mail", { self: "pet:" + id, b });
       return reply(r.data, r.status);
     }
-    // Read-only status for a phone widget. A view code can look at one pet and do nothing else.
+    // Read-only status for a phone widget. A view code can look at a player's pets and do nothing else.
     const vc = pathname.match(/^\/view\/([0-9A-HJKMNP-TV-Z]{16})$/);
     if (vc && req.method === "GET") {
       const { to } = (await ask(env, "vc:" + vc[1], "/alias", {})).data;
@@ -63,7 +63,7 @@ export class Pet {
     }
     if (pathname === "/look") {
       const pet = await this.db.get("pet"); if (!pet) return Response.json({ error: "none" }, { status: 404 });
-      return Response.json({ looks: pet.looks || [], slot: Number(pet.state?.slot) || 0, fights: (await this.box()).in.map(c => c.exp) });
+      return Response.json({ looks: pet.looks || [], crew: pet.crew || [], slot: Number(pet.state?.slot) || 0, fights: (await this.box()).in.map(c => c.exp) });
     }
     if (pathname === "/mail" || pathname === "/peer") {
       if (!(await this.db.get("pet"))) return Response.json({ error: "none" }, { status: 404 });
@@ -86,7 +86,10 @@ export class Pet {
       .slice(0, 60).map(a => ({ t: a.t, text: a.text.slice(0, 140) })).sort((x, y) => x.t - y.t);
     pet.line = (Array.isArray(b.line) ? b.line : []).filter(x => x && Number.isFinite(x.t) && (x.code === "" || okCode(x.code))).slice(0, 60).map(({ t, code }) => ({ t, code }));
     // [time, species (-1 dead), PWR, belly, pep, messes, sick, asleep, lights]
-    pet.looks = (Array.isArray(b.looks) ? b.looks : []).filter(x => Array.isArray(x) && x.length === 9 && x.every(Number.isFinite)).slice(0, 200);
+    const rows = a => (Array.isArray(a) ? a : []).filter(x => Array.isArray(x) && x.length === 9 && x.every(Number.isFinite)).slice(0, 200);
+    pet.looks = rows(b.looks);
+    // The same for each of the three slots, when the player keeps all three awake. Empty slots are null.
+    pet.crew = Array.isArray(b.crew) && b.crew.length === 3 ? b.crew.map(a => a && rows(a)) : [];
     if (b.unsub) pet.subs = pet.subs.filter(s => s.endpoint !== b.unsub);
     if (b.sub) {
       if (!validSub(b.sub)) return Response.json({ error: "bad subscription" }, { status: 400 });

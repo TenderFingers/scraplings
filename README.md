@@ -16,11 +16,16 @@ Spark beats Sludge, Sludge beats Rust, Rust beats Spark.
 
 ## Three pets
 
-You can keep three pets, each with its own casing around the screen. Only the one you've picked gets hungry, ages or evolves. The other two are frozen until you switch to them.
+You can keep three pets, each with its own casing around the screen. Each player chooses how they live, under **Settings**:
+
+- **One at a time** (the default): only the pet you've picked gets hungry, ages and evolves. The other two are paused until you switch to them.
+- **All three at once:** all of them get hungry, age and evolve, so all of them need looking after. A **!** marks the one that wants something.
+
+Friends always fight the pet you've picked. The phone widget follows the same choice.
 
 ## Saves
 
-Turn on cloud save to keep a copy on the server. You get a private recovery code that brings the pet back on any phone. You can also use **Copy save** and **Load save** at the bottom of the page to back it up or move it to another phone.
+Turn on cloud save to keep a copy on the server. You get a private recovery code that brings the pet back on any phone. You can also use **Copy save** and **Load save** under Settings to back it up or move it to another phone.
 
 ## Code
 
