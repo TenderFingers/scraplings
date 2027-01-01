@@ -69,7 +69,7 @@ body{min-height:100dvh}#toy{max-width:480px;margin:auto;padding:12px 16px 28px}
 <button id="kClean">Clean</button><button id="kHeal">Heal</button><button id="kLight">Lights</button><button id="kStats">Stats</button>
 </div>
 <nav id="menu" aria-label="More"><button id="mBook" class="alt">Scrap Book</button><button id="mSave" class="alt">Settings</button><button id="mHelp" class="alt">Help</button></nav>
-<div id="foot"><button id="mute">Sound on</button><p id="ver">Version 1.2.1, build 17</p></div>
+<div id="foot"><button id="mute">Sound on</button><p id="ver">Version 1.3.0, build 18</p></div>
 <div id="nosave" hidden>This browser isn't letting the game save. Open the link in Safari or Chrome, outside private browsing.</div>
 </main>
 
@@ -99,7 +99,8 @@ h3{font-size:18px;margin:0 0 8px}
 #dex canvas{width:80px;height:80px;display:block;margin:0 auto 4px}#dex .huh{display:grid;place-items:center;width:80px;height:80px;margin:0 auto 4px;color:#8fa168;font:400 52px/1 "Bowlby One",Impact,sans-serif}#dex small{display:block;font-size:13px;font-weight:400}
 #tabs{display:grid;grid-template-columns:repeat(3,auto);gap:8px;margin-bottom:14px}#tabs button{font-size:15px;padding:8px 4px;background:#fff;box-shadow:0 4px 0 #b08a72}#tabs [aria-pressed=true]{background:var(--key);box-shadow:0 4px 0 #a86a00}
 .entry{display:flex;gap:12px;align-items:center;background:#fff;border-radius:12px;padding:10px;margin-bottom:10px}.entry canvas{width:60px;height:60px;flex:none;background:var(--lcd);border-radius:8px;padding:4px;box-sizing:border-box;image-rendering:pixelated}.entry b,.entry span{display:block;overflow-wrap:anywhere}.entry span{font-size:14px;line-height:1.35}
-.tallies{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid #d9b99f;padding:8px 0}.tallies b{overflow-wrap:anywhere}.tallies span{text-align:right}#bLog h3{margin:18px 0 10px}#bLog>p,#bHall>p{margin:0 0 14px}.pal .tally{font-weight:700;margin-bottom:0}
+.tallies{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid #d9b99f;padding:8px 0}.tallies b{overflow-wrap:anywhere}.tallies span{text-align:right}#bLog h3{margin:18px 0 10px}#bLog>p,#bHall>p{margin:0 0 14px}.taunt{margin:0 0 14px}.taunt textarea{display:block;min-height:0;margin:0 0 8px;padding:8px 10px;resize:none;font-family:inherit;line-height:1.3}.taunt button{font-size:15px}.pal .taunt button{background:var(--pale)}.quote,#rWord{font-weight:700;overflow-wrap:anywhere}#rWord:empty,#rBrag:empty{display:none}#rBrag{border-top:2px solid #d9b99f;margin-top:14px;padding-top:12px}#rBrag p{margin:0 0 10px}#rBrag p:empty{display:none}#rBrag .full{margin:0 0 10px}
+.pal .tally{font-weight:700;margin-bottom:0}
 .row{display:flex;flex-wrap:wrap;gap:12px}
 .wide,textarea{width:100%;background:#fff;color:#2b1503;border:2px solid #b08a72;margin-bottom:12px}textarea{min-height:76px;font-size:16px}
 #cloud .code{font-size:20px;line-height:1.5;padding:12px 6px}#dSave>div+div{border-top:2px solid #d9b99f;margin-top:18px;padding-top:16px}
@@ -161,6 +162,7 @@ h3{font-size:18px;margin:0 0 8px}
 <details><summary>Fighting</summary><ul>
 <li>Turn on cloud save, tap Fight, and link up once with a friend code.</li>
 <li>Challenge them whenever you like. Both pets lock in, PWR and all, the moment you send it.</li>
+<li>Add a taunt to your challenge if you like. Write your own, or tap Suggest. Whoever wins gets to leave a message after the fight.</li>
 <li>They have 24 hours to accept. Training after the challenge won't change that fight.</li>
 <li>Spark beats Sludge, Sludge beats Rust, Rust beats Spark. The edge is worth 25% PWR.</li>
 <li>No signal, or feeling old school? "Fight by code" still works. Type in each other's codes.</li>
@@ -174,6 +176,7 @@ h3{font-size:18px;margin:0 0 8px}
 <li>Switch whenever you like. A paused pet picks up right where it left off.</li>
 <li>Friends always fight the pet you've picked.</li></ul></details>
 <details><summary>Sound</summary><ul>
+<li>It chirps when a pet starts needing something, or a challenge comes in, while the game is open.</li>
 <li>Turn sound on or off at the bottom left of the main screen. Each phone keeps its own choice.</li>
 <li>No beeps? Check the phone's volume. An iPhone on silent mode keeps the game quiet too.</li></ul></details>
 <details><summary>Cloud save, alerts and the widget</summary><ul>
@@ -181,6 +184,7 @@ h3{font-size:18px;margin:0 0 8px}
 <li>Alerts tell you when any active pet needs something. On iPhone, add the game to your Home Screen first and open it from the icon.</li>
 <li>A view code lets a phone widget show your pets. It can only look. With all three active, the widget can flip between them. Otherwise it shows the one you've picked.</li></ul></details>
 <details id="news"><summary>What's new</summary>
+<h3>Version 1.3.0</h3><p>Jan 1, 2027</p><ul><li>Taunts. Send one with a challenge, and the winner gets the last word after the fight. Write your own or tap Suggest.</li><li>The game chirps when a pet starts needing something, or a challenge comes in, while it's open.</li></ul>
 <h3>Version 1.2.1</h3><p>Jan 1, 2027</p><ul><li>This update log.</li></ul>
 <h3>Version 1.2.0</h3><p>Jan 1, 2027</p><ul><li>Secret creatures. The Scrap Book shows a ??? tile while there are any left to find.</li><li>Fixed: a friend you'd just linked could vanish from the Fight screen for a moment.</li><li>Both of you need this version or later before you fight.</li></ul>
 <h3>Version 1.1.1</h3><p>Jan 1, 2027</p><ul><li>Every button beeps.</li></ul>
@@ -204,7 +208,7 @@ h3{font-size:18px;margin:0 0 8px}
 <p class="err" id="sErr" role="alert"></p>
 <button id="bSpar" class="alt full">Spar with a stray (1 pep)</button><button class="alt full" data-x>Close</button></dialog>
 <dialog id="dRes" aria-labelledby="hR"><h2 id="hR"></h2><div class="vs"><div><b id="rA"></b><span id="nA"></span></div><span>vs</span><div><b id="rB"></b><span id="nB"></span></div></div>
-<p id="rTxt"></p><div id="rFriend"><p>Match check <b id="rChk"></b>. It should be the same on both phones.</p><p>If they haven't entered your code yet, it was <b id="rOld"></b>.</p></div><button class="full" data-x>Done</button></dialog>
+<p id="rTxt"></p><p id="rWord" role="status"></p><div id="rFriend"><p>Match check <b id="rChk"></b>. It should be the same on both phones.</p><p>If they haven't entered your code yet, it was <b id="rOld"></b>.</p></div><div id="rBrag"></div><button class="full" data-x>Done</button></dialog>
 <dialog id="dTrain" aria-labelledby="hT"><h2 id="hT">Train</h2><p id="tTxt"></p><div id="track"><div id="zone"></div><div id="core"></div><div id="needle"></div></div><button id="bHit" class="full">Hit</button><button class="alt full" data-x>Stop</button></dialog>
 <dialog id="dStats" aria-labelledby="hS"><h2 id="hS"></h2><dl id="sList"></dl><label for="bed">Bedtime (sleeps 8 hours)</label><select id="bed" style="margin:6px 0 4px"></select><button class="full" data-x>Close</button></dialog>
 
@@ -539,7 +543,7 @@ const MIN=6e4,HOUR=36e5,DAY=864e5;
 
 // ---------- state ----------
 const KEY="scraplings1",clean=(gen=1,bonus=0)=>({v:1,sp:0,crack:0,born:0,since:0,last:Date.now(),hun:3,pep:3,poo:0,sick:0,lite:1,m:0,eff:0,sEff:0,b:0,w:0,tb:0,tw:0,gen,bonus,bed:23,hT:0,pT:0,oT:0,empty:0,sickM:0,mess:0,glare:0,snk:0,sT:0,dark:0,dead:0,why:"",code:"",used:[],dex:[0],pid:0,slot:0,all:0,log:[],vs:[],hall:[],bench:[null,null,null]});
-let mail={fc:"",name:"",friends:[],in:[],out:[],fights:[]};const palName=fc=>(mail.friends.find(f=>f.fc===fc)||{}).name||"Your friend";
+let mail={fc:"",name:"",friends:[],in:[],out:[],fights:[],words:[]};const palName=fc=>(mail.friends.find(f=>f.fc===fc)||{}).name||"Your friend";
 let S=clean(),canSave=true,note="",flash=0,anim=null;
 // S is the pet you've picked. The other two are in S.bench. With S.all off they're paused and time doesn't touch them.
 // With S.all on, the clock runs for all three.
@@ -627,7 +631,7 @@ function duel(me,foe,salt=""){const [a,b]=me.code<foe.code?[me,foe]:[foe,me],k=(
   return{win,chance:Math.round(100*(a===me?A:B)/(A+B)),chk:show(pack(1,1+seed%500,seed>>>17)).slice(5),loser:hash("L"+seed)%3}}
 
 // ---------- sound: square-wave beeps, like the old handhelds. On or off is kept on this phone, not in the save ----------
-const SK="scraplings-sound",TUNES={no:[[196,90],[147,140]],tap:[[880,35]],eat:[[330,50],[0,30],[330,50],[0,30],[440,70]],snack:[[660,40],[880,40],[1175,60]],clean:[[880,40],[740,40],[587,40],[440,60]],heal:[[523,70],[659,70],[784,70],[1047,130]],
+const SK="scraplings-sound",TUNES={no:[[196,90],[147,140]],call:[[988,70],[0,50],[988,70],[0,50],[988,70],[0,160],[988,70],[0,50],[988,70],[0,50],[988,70]],tap:[[880,35]],eat:[[330,50],[0,30],[330,50],[0,30],[440,70]],snack:[[660,40],[880,40],[1175,60]],clean:[[880,40],[740,40],[587,40],[440,60]],heal:[[523,70],[659,70],[784,70],[1047,130]],
   on:[[440,50],[880,80]],off:[[880,50],[440,80]],miss:[[165,110]],hit:[[784,60]],core:[[988,50],[1319,90]],up:[[523,70],[659,70],[784,110]],crack:[[220,25],[165,35]],hatch:[[523,90],[659,90],[784,90],[1047,90],[784,90],[1047,220]],
   grow:[[392,80],[523,80],[659,80],[784,80],[1047,80],[1319,240]],die:[[440,200],[392,200],[330,200],[262,420]],zap:[[1175,30],[880,30],[587,40]],thud:[[147,60],[98,90]],dodge:[[587,30],[784,30]],win:[[523,90],[523,90],[523,90],[698,220],[587,90],[698,300]],lose:[[330,160],[294,160],[262,160],[196,360]]};
 let loud=1,AC=null;try{loud=localStorage.getItem(SK)==="0"?0:1}catch(e){}
@@ -705,6 +709,8 @@ function roster(){document.documentElement.dataset.slot=S.slot;document.querySel
 let dexKey="";
 function dex(){const k=S.dex.join();if(k===dexKey)return;dexKey=k;$("dex").innerHTML=SP.map((s,i)=>i&&(i<SECRET||S.dex.includes(i))?`<div><canvas width="80" height="80" data-i="${i}"></canvas>${S.dex.includes(i)?`${s[0]}<small>${STAGE[s[1]]}, ${TYPE[s[2]]}</small>`:`Unknown<small>${STAGE[s[1]]}</small>`}</div>`:"").join("")+(SP.some((s,i)=>i>=SECRET&&!S.dex.includes(i))?`<div><b class="huh" aria-hidden="true">?</b>???<small>Secret</small></div>`:"");
   $("dex").querySelectorAll("canvas").forEach(c=>{const g=c.getContext("2d"),a=SPR[+c.dataset.i],known=S.dex.includes(+c.dataset.i);a.forEach((r,j)=>r.forEach((v,x)=>{if(!v)return;g.fillStyle=known?["","#9fb077","#64754a","#1b2417"][v]:"#8fa168";g.fillRect(x*4,(20-a.length+j)*4,4,4)}))})}
+// Chirp when a pet starts wanting something while the game is open
+let nags=null;function nag(){const now=[S,...(S.all?S.bench:[])].filter(p=>wants(p)).map(p=>p.pid+wants(p));if(nags&&now.some(x=>!nags.includes(x)))beep("call");nags=now}
 let noteT=0;const say=t=>{note=t;clearTimeout(noteT);noteT=setTimeout(()=>{note="";ui()},3500);after()};
 const after=()=>{save();ui();dex();roster()};
 const nope=t=>{beep("no");say(t)};
@@ -756,7 +762,7 @@ function begin(me,foe,friend,link){const r=duel(me,foe,link?link.seed:""),old=me
   save();touch();anim={me:me.sp,foe:foe.sp,hits,hp:[3,3],win:r.win,t:0,done(){
     $("hR").textContent=r.win?"You won":"You lost";$("rA").textContent=me.p;$("rB").textContent=foe.p;$("nA").textContent="Your "+SP[me.sp][0];$("nB").textContent=(link?palName(link.fc)+"'s ":friend?"Their ":"Stray ")+SP[foe.sp][0];
     const ta=SP[me.sp][2],tb=SP[foe.sp][2],edge=beats(ta,tb)?`${TYPE[ta]} beats ${TYPE[tb]}, so you had the edge. `:beats(tb,ta)?`${TYPE[tb]} beats ${TYPE[ta]}, so they had the edge. `:"";
-    $("rTxt").textContent=edge+`Your odds were ${r.chance}%.`+(hurt?" It got hurt and needs medicine.":"");$("rFriend").hidden=!friend;$("rChk").textContent=r.chk;$("rOld").textContent=show(old);after();$("dRes").showModal()}};
+    $("rTxt").textContent=edge+`Your odds were ${r.chance}%.`+(hurt?" It got hurt and needs medicine.":"");$("rFriend").hidden=!friend;$("dRes").dataset.fight=link?link.id:"";$("rWord").textContent="";$("rBrag").replaceChildren();if(link&&r.win)brag(link);$("rChk").textContent=r.chk;$("rOld").textContent=show(old);after();$("dRes").showModal();listen()}};
   scrollTo({top:0});ui()}
 // backup
 $("bCopy").onclick=e=>{tick();const t=btoa(JSON.stringify(S));$("save").value=t;copy(t,e.target,$("save"));setTimeout(()=>e.target.textContent="Copy save",2500)};
@@ -766,25 +772,40 @@ let sure=0;$("bLoad").onclick=e=>{let o=null;try{o=adopt(JSON.parse(atob($("save
   const busy=full?[S,...S.bench].some(p=>p&&p.sp):stage()>0;
   if(busy&&!sure){sure=1;e.target.textContent=full?"Replace all my pets":"Replace this pet";$("saveMsg").textContent=full?"This save holds a whole roster and overwrites all three slots. Tap again to do it.":"This overwrites the pet you've picked. Tap again to do it, or pick an empty slot first.";setTimeout(()=>{sure=0;e.target.textContent="Load save"},6000);return}
   sure=0;e.target.textContent="Load save";if(!full){o.dex=[...new Set([...S.dex,...o.dex])];o.used=[...new Set([...S.used,...o.used])].slice(-60);const seen=new Set(S.log.map(String));o.log=[...S.log,...o.log.filter(x=>!seen.has(String(x)))].sort((a,b)=>a[0]-b[0]).slice(-60);o.vs=[...S.vs,...o.vs.filter(x=>!S.vs.some(y=>y[0]===x[0]))];o.hall=[...S.hall,...o.hall.filter(x=>!S.hall.some(y=>y.pid===x.pid))].slice(-40);o=putIn(o,S.slot,S.bench)}S=o;tick();after();touch();paceUI();$("saveMsg").textContent="Loaded."};
+// ---------- taunts: type one or have one suggested ----------
+const TAUNTS=[["My pet ate better junk than yours.","I've scraped better things off my boot.","Yours looks like it came free with a toaster.","Bring a mop. You'll need it.","I hope you kept the receipt.","Mine was built from spare parts. Yours is the spare parts.","Is that a pet or a recall notice?","I'll wait while you find your batteries.","Your pet called. It wants a new owner.","Last one to the scrapyard is you.","Say goodbye to your warranty.","I found yours in the lost and found. Nobody wanted it.","This won't take long. I left the oven on.","Yours runs on hope and two AAAs.","I've seen scarier paper clips.","Go ahead, train some more. I'll be here."],
+  ["Swept up. Want the pieces back?","I'd say good fight, but I was there.","Have you tried turning it off and leaving it off?","That's one for the recycling.","Your pet fought like a screen door.","Put some tape on it. It'll be fine.","Thanks for the practice.","Mine barely dented.","I'll tell everyone it was close. It wasn't.","Best two out of never.","Yours makes a lovely paperweight.","Tell your pet I said sorry. I'm not.","Somebody call a tow truck.","Did you remember to plug it in?","The neighbors heard that one.","Same time tomorrow? Bring a better one."]];
+function tauntBox(kind,from,onput){const box=document.createElement("div"),i=document.createElement("textarea"),b=document.createElement("button");box.className="taunt";i.maxLength=60;i.rows=2;i.value=from||"";i.placeholder=kind?"Leave them a message":"Add a taunt if you like";i.setAttribute("aria-label",kind?"Your message":"Taunt");i.autocomplete="off";
+  b.textContent=kind?"Suggest a message":"Suggest a taunt";b.className="alt";b.type="button";b.onclick=()=>{const l=TAUNTS[kind].filter(x=>x!==i.value);i.value=l[Math.random()*l.length|0];onput(i.value)};i.oninput=()=>onput(i.value);box.append(i,b);box.input=i;return box}
+function brag(link){let text="";const box=tauntBox(1,"",v=>text=v),b=document.createElement("button"),m=document.createElement("p");m.setAttribute("role","status");b.textContent="Send it";b.className="alt full";
+  b.onclick=async()=>{text=box.input.value;if(!text.trim()){m.textContent="Write something first, or tap Suggest.";return}b.disabled=true;box.input.blur();try{const d=await post({op:"taunt",fc:link.fc,id:link.id,say:text});m.textContent="Sent: \u201c"+text.trim()+"\u201d";box.remove();b.remove()}catch(e){b.disabled=false;m.textContent=e instanceof TypeError?"Can't reach the server. Try again in a minute.":e.message}};
+  const h=document.createElement("p");h.textContent="You won, so you get the last word.";$("rBrag").append(h,box,b,m)}
+const drafts={},HK="scraplings-heard";let heard="";try{heard=localStorage.getItem(HK)||""}catch(e){}
+// What a friend said about a fight, but only once you've watched that fight
+const wordFrom=fc=>(mail.words||[]).find(w=>w.fc===fc&&S.used.includes(w.id));
+function listen(){const w=(mail.words||[]).find(w=>S.used.includes(w.id)&&!heard.split(",").includes(w.id));if(!w||anim)return;const line=palName(w.fc)+": \u201c"+w.text+"\u201d";
+  if($("dRes").open){if($("dRes").dataset.fight!==w.id)return;$("rWord").textContent=line}else if(document.querySelector("dialog[open]"))return;else{note=line;ui();clearTimeout(noteT);noteT=setTimeout(()=>{note="";ui()},9000)}
+  heard=[...heard.split(",").slice(-11),w.id].join(",");try{localStorage.setItem(HK,heard)}catch(e){}beep("call")}
 // ---------- linked friends ----------
 const LINK=()=>API&&C.on;let mBusy=0;
 let asked=0,shown=0; // replies can arrive out of order: never let an older one replace a newer one
-async function post(b){const turn=++asked,r=await fetch(API+"/mail",{method:b?"POST":"GET",headers:{"x-pet":C.id,"content-type":"application/json"},body:b&&JSON.stringify(b)}),d=await r.json();if(!r.ok)throw Error(r.status===409?d.error:"Your pet isn't saved online yet. Try again in a moment.");if(turn<shown)return d;shown=turn;mail=d;ui();palUI();playFights();return d}
+async function post(b){const turn=++asked,r=await fetch(API+"/mail",{method:b?"POST":"GET",headers:{"x-pet":C.id,"content-type":"application/json"},body:b&&JSON.stringify(b)}),d=await r.json();if(!r.ok)throw Error(r.status===409?d.error:"Your pet isn't saved online yet. Try again in a moment.");if(turn<shown)return d;shown=turn;const fresh=d.in.some(c=>!mail.in.some(x=>x.id===c.id));mail=d;if(fresh)beep("call");ui();palUI();playFights();listen();return d}
 async function mailbox(){if(!LINK()||mBusy)return;mBusy=1;const id=C.id;try{await post();const seen=mail.fights.filter(f=>S.used.includes(f.id)).map(f=>f.id);if(seen.length&&!C.dirty&&C.id===id)await post({op:"ack",ids:seen})}catch(e){}mBusy=0}
 async function mailDo(b,el){$("pErr").textContent="";if(el)el.disabled=true;try{await post(b);return true}catch(e){$("pErr").textContent=e instanceof TypeError?"Can't reach the server. Try again in a minute.":e.message;return false}finally{if(el)el.disabled=false}}
 const left=t=>{const h=(t-Date.now())/HOUR;return h>=1.5?Math.round(h)+" hours":h>=1?"1 hour":Math.max(1,Math.round(h*60))+" min"};
 let palKey="";
 function palUI(){const on=LINK();$("needC").hidden=!API||!!C.on;$("dLink").hidden=!on;$("fCode").textContent=mail.fc?show(mail.fc):"Loading";if(document.activeElement!==$("pName"))$("pName").value=mail.name;
-  const list=on?mail.friends:[],k=JSON.stringify([list,mail.in,mail.out,Math.floor(Date.now()/6e4),power(),S.vs]);if(k===palKey)return;palKey=k;
-  $("pals").replaceChildren(...list.map(f=>{const el=document.createElement("div"),b=document.createElement("b"),p=document.createElement("p"),row=document.createElement("div");el.className="pal";row.className="row";b.textContent=f.name||"Your friend";
+  if($("pals").contains(document.activeElement)&&document.activeElement.tagName==="TEXTAREA")return; // don't rebuild it under someone who's typing
+  const list=on?mail.friends:[],k=JSON.stringify([list,mail.in,mail.out,(mail.words||[]).map(w=>w.id+S.used.includes(w.id)),Math.floor(Date.now()/6e4),power(),S.vs]);if(k===palKey)return;palKey=k;
+  $("pals").replaceChildren(...list.map(f=>{const el=document.createElement("div"),b=document.createElement("b"),p=document.createElement("p"),row=document.createElement("div");let extra=null,quote="";el.className="pal";row.className="row";b.textContent=f.name||"Your friend";
     const btn=(t,cls,fn)=>{const x=document.createElement("button");x.textContent=t;x.className=cls;x.onclick=()=>fn(x);row.append(x)};
     const inn=mail.in.find(c=>c.fc===f.fc),out=mail.out.find(c=>c.fc===f.fc),them=inn&&unpack(inn.code),us=inn&&unpack(inn.mine),mineP=out&&unpack(out.code);
-    if(them&&us){p.textContent=`Challenged you: their ${SP[them.sp][0]} at PWR ${them.p} against your ${SP[us.sp][0]} at PWR ${us.p}. Both locked in when they sent it. ${left(inn.exp)} left.`;
+    if(them&&us){p.textContent=`Challenged you: their ${SP[them.sp][0]} at PWR ${them.p} against your ${SP[us.sp][0]} at PWR ${us.p}. Both locked in when they sent it. ${left(inn.exp)} left.`;quote=inn.say?(f.name||"Your friend")+": \u201c"+inn.say+"\u201d":"";
       btn("Accept","",x=>mailDo({op:"accept",id:inn.id,fc:f.fc},x));btn("Decline","alt",x=>mailDo({op:"decline",fc:f.fc},x))}
-    else if(mineP&&out.status==="sent"){p.textContent=`Waiting for an answer. Both pets are locked in, yours at PWR ${mineP.p}. ${left(out.exp)} left.`;btn("Call it off","alt",x=>mailDo({op:"cancel",fc:f.fc},x))}
-    else{p.textContent=out&&out.status==="declined"?"Turned down your last challenge.":out&&out.status==="expired"?"Never answered your last challenge.":`Send ${SP[S.sp][0]} at PWR ${power()}. Both pets lock in when you tap Challenge.`;
-      btn("Challenge","",x=>{tick();if(!stage()||S.dead)return;mailDo({op:"challenge",fc:f.fc,code:lock(),born:S.pid,pet:SP[S.sp][0]},x)});let sure=0;btn("Unlink","link",x=>{if(!sure){sure=1;x.textContent="Really unlink?";return}mailDo({op:"unlink",fc:f.fc},x)})}
-    const v=S.vs.find(x=>x[0]===f.fc);el.append(b);if(v){const q=document.createElement("p");q.className="tally";q.textContent=score(v[2],v[3]);el.append(q)}el.append(p,row);return el}))}
+    else if(mineP&&out.status==="sent"){p.textContent=`Waiting for an answer. Both pets are locked in, yours at PWR ${mineP.p}. ${left(out.exp)} left.`;quote=out.say?"You: \u201c"+out.say+"\u201d":"";btn("Call it off","alt",x=>mailDo({op:"cancel",fc:f.fc},x))}
+    else{p.textContent=out&&out.status==="declined"?"Turned down your last challenge.":out&&out.status==="expired"?"Never answered your last challenge.":`Send ${SP[S.sp][0]} at PWR ${power()}. Both pets lock in when you tap Challenge.`;const w=wordFrom(f.fc);quote=w?(f.name||"Your friend")+": \u201c"+w.text+"\u201d":"";extra=tauntBox(0,drafts[f.fc],v=>drafts[f.fc]=v);
+      btn("Challenge","",async x=>{tick();if(!stage()||S.dead)return;extra.input.blur();if(await mailDo({op:"challenge",fc:f.fc,code:lock(),born:S.pid,pet:SP[S.sp][0],say:drafts[f.fc]||""},x)){delete drafts[f.fc];palKey="";palUI()}});let sure=0;btn("Unlink","link",x=>{if(!sure){sure=1;x.textContent="Really unlink?";return}mailDo({op:"unlink",fc:f.fc},x)})}
+    const v=S.vs.find(x=>x[0]===f.fc);el.append(b);if(v){const q=document.createElement("p");q.className="tally";q.textContent=score(v[2],v[3]);el.append(q)}if(quote){const q=document.createElement("p");q.className="quote";q.textContent=quote;el.append(q)}el.append(p);if(extra)el.append(extra);el.append(row);return el}))}
 const score=(w,l)=>w>l?`You lead ${w} to ${l}.`:l>w?`They lead ${l} to ${w}.`:`Tied at ${w} each.`;
 const lock=()=>pack(S.sp,power(),Math.floor(Math.random()*32768));
 // Play any settled fight this pet hasn't seen. Its id goes in the save, so it can only count once.
@@ -900,10 +921,10 @@ function boot(h){let had=0;try{const o=adopt(JSON.parse(localStorage.getItem(KEY
   if(h&&h.r)$("rival").value=h.r;tick();if(note)setTimeout(()=>{note="";ui()},6000);after();draw();cloudUI();pull();mailbox();
   let seen=1;try{seen=localStorage.getItem(IK)}catch(e){}if(!seen&&!S.sp&&!S.crack&&!S.bench.some(Boolean)&&S.gen<2&&!C.on)intro();
   setInterval(()=>{if(!document.hidden&&LINK()&&(mail.friends.length||$("dFight").open))mailbox()},15000);
-  setInterval(()=>{if(!document.hidden)draw()},140);setInterval(()=>{tick();after()},5000);
+  setInterval(()=>{if(!document.hidden)draw()},140);setInterval(()=>{tick();after();nag()},5000);nag();
   document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick();after();pull();mailbox()}else if(C.on&&C.dirty)sync({},true)})}
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({S,r:$("rival").value}));
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
-if(location.hash==="#selftest")window.T={TUNES,snd:()=>({loud,state:AC&&AC.state}),chronicle,spr,fb:()=>fb,setAll,wants,get crew(){return crew},get line(){return line},get looks(){return looks},swapTo,tick,SPR,OPEN,SP,pack,unpack,duel,tidy,minute,power,get S(){return S},set S(v){S=v},clean,become,after,draw,adopt,forecast,get C(){return C},get mail(){return mail}};
+if(location.hash==="#selftest")window.T={TAUNTS,nag,listen,TUNES,snd:()=>({loud,state:AC&&AC.state}),chronicle,spr,fb:()=>fb,setAll,wants,get crew(){return crew},get line(){return line},get looks(){return looks},swapTo,tick,SPR,OPEN,SP,pack,unpack,duel,tidy,minute,power,get S(){return S},set S(v){S=v},clean,become,after,draw,adopt,forecast,get C(){return C},get mail(){return mail}};
 }
 </script></body></html>

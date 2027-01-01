@@ -73,5 +73,17 @@ const peek = c => worker.fetch(new Request("https://x/view/" + c), env).then(asy
 assert.deepEqual((await peek(vc)).d, { looks: seen, crew: [], slot: 0, fights: [] }); assert.equal((await peek("0".repeat(16))).s, 404);
 const A3 = "3".repeat(20); await req("PUT", { base: 0, state: { v: 1, slot: 2 }, looks: seen, crew: [seen, null, [[1, 2], ...seen]] }, A3);
 assert.deepEqual((await peek((await req("POST", { op: "view" }, A3, "/mail")).d.vc)).d.crew, [seen, null, seen]);
-let full = 0; for (let i = 0; i < 30; i++) full += (await req("PUT", { base: 0, state: { v: 1 } }, ID.slice(0, 18) + String(i + 10))).s === 403; assert.equal(full, 10);
+{ // taunts: a line with the challenge, then one from the winner
+  const X = "7".repeat(20), Y = "8".repeat(20), c8 = "AAAAAAAA", p = (id, b) => req("POST", b, id, "/mail");
+  for (const id of [X, Y]) await req("PUT", { base: 0, state: { v: 1, pid: 1 }, line: [{ t: 0, code: "BBBBBBBB" }] }, id);
+  const fx = (await p(X, { op: "name", name: "Al" })).d.fc, fy = (await p(Y, { op: "name", name: "Bo" })).d.fc; await p(X, { op: "link", code: fy });
+  await p(X, { op: "challenge", fc: fy, code: c8, say: "  hi\u202e\n there  " + "z".repeat(99) });
+  let y = (await p(Y, {})).d; assert.ok(y.in[0].say.startsWith("hi there z")); assert.equal([...y.in[0].say].length, 60); assert.equal((await p(X, {})).d.out[0].say, y.in[0].say);
+  const id = y.in[0].id; assert.equal((await p(X, { op: "taunt", fc: fy, id, say: "early" })).s, 409);
+  await p(Y, { op: "accept", fc: fx, id }); assert.equal((await p(X, { op: "taunt", fc: fy, id, say: " " })).s, 409);
+  assert.equal((await p(X, { op: "taunt", fc: fy, id, say: "swept" })).s, 200); assert.equal((await p(X, { op: "taunt", fc: fy, id, say: "again" })).s, 409);
+  y = (await p(Y, {})).d; assert.deepEqual(y.words, [{ id, fc: fx, text: "swept" }]); assert.equal((await p(ID, { op: "taunt", fc: fy, id, say: "x" })).s, 409);
+  await p(X, { op: "unlink", fc: fy }); assert.deepEqual((await p(Y, {})).d.words, []);
+}
+let full = 0; for (let i = 0; i < 30; i++) full += (await req("PUT", { base: 0, state: { v: 1 } }, ID.slice(0, 18) + String(i + 10))).s === 403; assert.equal(full, 12);
 globalThis.fetch = realFetch; console.log("server tests passed");

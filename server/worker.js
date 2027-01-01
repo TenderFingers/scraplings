@@ -9,6 +9,8 @@ const hub = (env, path) => env.PETS.get(env.PETS.idFromName("hub")).fetch("https
 const ask = async (env, name, path, data) => { const r = await env.PETS.get(env.PETS.idFromName(name)).fetch("https://do" + path, { method: "POST", body: JSON.stringify(data) }); return { status: r.status, data: await r.json() }; };
 const AB = "0123456789ABCDEFGHJKMNPQRSTVWXYZ", tag8 = () => [...crypto.getRandomValues(new Uint8Array(8))].map(x => AB[x & 31]).join("");
 const word = (s, n) => String(s ?? "").replace(/[^\p{L}\p{N} .'-]/gu, "").trim().slice(0, n);
+// Taunts: one short line, no control or text-direction characters
+const line60 = s => [...String(s ?? "").replace(/[\p{Cc}\u200e\u200f\u2028-\u202e\u2066-\u2069]/gu, " ").replace(/\s+/g, " ").trim()].slice(0, 60).join("");
 const okCode = c => typeof c === "string" && /^[0-9A-HJKMNP-TV-Z]{8}$/.test(c);
 const DAY = 864e5;
 
@@ -111,6 +113,7 @@ export class Pet {
   async box() {
     const m = (await this.db.get("mail")) || { fc: "", name: "", friends: [], in: [], out: [], fights: [] }, now = Date.now();
     m.in = m.in.filter(c => c.exp > now && c.mine);
+    m.recent ||= []; m.words ||= [];
     for (const c of m.out) if (c.status === "sent" && c.exp <= now) c.status = "expired";
     return m;
   }
@@ -118,7 +121,8 @@ export class Pet {
   // What a player may see. Friends' internal addresses are left out.
   view(m) {
     return { fc: m.fc, vc: m.vc || "", name: m.name, friends: m.friends.map(({ fc, name }) => ({ fc, name })), fights: m.fights,
-      in: m.in.map(({ id, fc, code, exp, mine }) => ({ id, fc, code, exp, mine })), out: m.out.map(({ id, fc, code, exp, status }) => ({ id, fc, code, exp, status })) };
+      words: m.words,
+      in: m.in.map(({ id, fc, code, exp, mine, say }) => ({ id, fc, code, exp, mine, say: say || "" })), out: m.out.map(({ id, fc, code, exp, status, say }) => ({ id, fc, code, exp, status, say: say || "" })) };
   }
 
   async mailOp(self, b) {
@@ -145,9 +149,9 @@ export class Pet {
       if (!okCode(b.code)) return { error: "That didn't send. Try again." };
       if (m.in.some(c => c.fc === f.fc)) return { error: "They already challenged you. Answer that one first." };
       if (m.out.some(c => c.fc === f.fc && c.status === "sent")) return { error: "You already have a challenge waiting." };
-      const c = { id: tag8(), fc: f.fc, code: b.code, born: Number(b.born) || 0, exp: Date.now() + DAY, status: "sent", seed: tag8() };
+      const c = { id: tag8(), fc: f.fc, code: b.code, born: Number(b.born) || 0, exp: Date.now() + DAY, status: "sent", seed: tag8(), say: line60(b.say) };
       m.out = m.out.filter(x => x.fc !== f.fc).concat(c); await this.save(m);
-      const r = await peer({ op: "challenge", id: c.id, fc: m.fc, name: m.name, code: c.code, exp: c.exp, pet: word(b.pet, 14) });
+      const r = await peer({ op: "challenge", id: c.id, fc: m.fc, name: m.name, code: c.code, exp: c.exp, pet: word(b.pet, 14), say: c.say });
       if (r.data.error) { m = await this.box(); m.out = m.out.filter(x => x.id !== c.id); await this.save(m); return r.data; }
       m = await this.box();
     }
@@ -159,11 +163,24 @@ export class Pet {
       const r = await peer({ op: "settle", id: c.id, code: c.mine, name: m.name });
       m = await this.box(); m.in = m.in.filter(x => x.id !== c.id);
       if (!r.data.error && !m.fights.some(x => x.id === c.id)) m.fights.push({ id: c.id, fc: f.fc, seed: r.data.seed, me: r.data.foe, born: c.born, foe: c.code });
+      if (!r.data.error) this.remember(m, c.id, f.fc);
       await this.save(m); if (r.data.error && !m.fights.some(x => x.id === c.id)) return r.data;
+    }
+    // The winner may leave one line about a finished fight. The server doesn't know who won, only that the two of them fought.
+    if (b.op === "taunt") {
+      const x = m.recent.find(x => x.id === b.id && x.fc === b.fc), text = line60(b.say);
+      if (!f || !x) return { error: "That fight is too old to talk about." };
+      if (x.said) return { error: "You already had the last word." };
+      if (!text) return { error: "Say something first." };
+      x.said = 1; await this.save(m);
+      const r = await peer({ op: "word", id: b.id, fc: m.fc, name: m.name, say: text });
+      if (r.data.error) return r.data;
+      m = await this.box();
     }
     return this.view(m);
   }
-  drop(m, fc) { m.friends = m.friends.filter(x => x.fc !== fc); m.in = m.in.filter(x => x.fc !== fc); m.out = m.out.filter(x => x.fc !== fc); }
+  remember(m, id, fc) { if (!m.recent.some(x => x.id === id)) m.recent = m.recent.concat({ id, fc }).slice(-20); }
+  drop(m, fc) { m.words = m.words.filter(x => x.fc !== fc); m.recent = m.recent.filter(x => x.fc !== fc); m.friends = m.friends.filter(x => x.fc !== fc); m.in = m.in.filter(x => x.fc !== fc); m.out = m.out.filter(x => x.fc !== fc); }
 
   // Messages from another pet's object.
   async peerOp(d) {
@@ -177,8 +194,13 @@ export class Pet {
       const pet = await this.db.get("pet"), now = Date.now(), mine = (pet.line || []).filter(x => x.t <= now + 6e4).at(-1);
       if (!mine) return { error: "They need to open the updated game once before you can challenge them." };
       if (!mine.code) return { error: "They don't have a living pet right now." };
-      f.name = d.name; m.in = m.in.filter(c => c.fc !== d.fc).concat({ id: d.id, fc: d.fc, code: d.code, exp: d.exp, mine: mine.code, born: Number(pet.state.pid || pet.state.born) || 0 });
-      text = (d.name ? d.name + "'s " : "") + (d.pet || "A Scrapling") + " wants a fight. Both pets are locked in. You have 24 hours.";
+      f.name = d.name; m.in = m.in.filter(c => c.fc !== d.fc).concat({ id: d.id, fc: d.fc, code: d.code, exp: d.exp, mine: mine.code, born: Number(pet.state.pid || pet.state.born) || 0, say: line60(d.say) });
+      text = (d.name ? d.name + "'s " : "") + (d.pet || "A Scrapling") + " wants a fight" + (d.say ? `: "${line60(d.say)}"` : ".") + " Both pets are locked in. You have 24 hours.";
+    }
+    if (d.op === "word") {
+      if (!f || !m.recent.some(x => x.id === d.id && x.fc === d.fc)) return { error: "They can't hear you any more." };
+      m.words = m.words.filter(x => x.fc !== d.fc).concat({ id: d.id, fc: d.fc, text: line60(d.say) });
+      text = (d.name || "Your friend") + " has something to say about your fight.";
     }
     if (d.op === "cancel") m.in = m.in.filter(c => c.id !== d.id);
     const c = m.out.find(x => x.id === d.id && x.status === "sent"), who = c && m.friends.find(x => x.fc === c.fc);
@@ -189,7 +211,7 @@ export class Pet {
       if (!c) return { error: "That challenge ran out or was called off." };
       const seed = c.seed; if (who) who.name = d.name;
       m.out = m.out.filter(x => x !== c); m.fights = m.fights.concat({ id: c.id, fc: c.fc, seed, me: c.code, born: c.born, foe: d.code }).slice(-10);
-      text = (d.name || "Your friend") + " accepted. Come watch the fight."; out = { seed, foe: d.code };
+      this.remember(m, c.id, c.fc); text = (d.name || "Your friend") + " accepted. Come watch the fight."; out = { seed, foe: d.code };
     }
     await this.save(m);
     if (text) await this.send(await this.db.get("pet"), text, "fight");
