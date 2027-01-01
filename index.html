@@ -69,7 +69,7 @@ body{min-height:100dvh}#toy{max-width:480px;margin:auto;padding:12px 16px 28px}
 <button id="kClean">Clean</button><button id="kHeal">Heal</button><button id="kLight">Lights</button><button id="kStats">Stats</button>
 </div>
 <nav id="menu" aria-label="More"><button id="mBook" class="alt">Scrap Book</button><button id="mSave" class="alt">Settings</button><button id="mHelp" class="alt">Help</button></nav>
-<div id="foot"><button id="mute">Sound on</button><p id="ver">Version 1.2.0, build 16</p></div>
+<div id="foot"><button id="mute">Sound on</button><p id="ver">Version 1.2.1, build 17</p></div>
 <div id="nosave" hidden>This browser isn't letting the game save. Open the link in Safari or Chrome, outside private browsing.</div>
 </main>
 
@@ -105,7 +105,7 @@ h3{font-size:18px;margin:0 0 8px}
 #cloud .code{font-size:20px;line-height:1.5;padding:12px 6px}#dSave>div+div{border-top:2px solid #d9b99f;margin-top:18px;padding-top:16px}
 #dBook>[data-x],#dSave>[data-x],#dHelp>[data-x]{position:sticky;bottom:0;z-index:1;box-shadow:0 4px 0 #a86a00,0 0 0 8px var(--pale),0 20px 0 8px var(--pale)}.calm h2:focus{outline:0}
 #pace{border:0;padding:0;margin:0}#pace legend{font-size:18px;font-weight:700;padding:0;margin-bottom:8px}#pace label{display:flex;gap:12px;align-items:flex-start;background:#fff;border:2px solid #b08a72;border-radius:14px;padding:12px;margin-bottom:10px;font-weight:400;cursor:pointer}#pace label:has(:checked){border-color:#2b1503;background:var(--key)}#pace b{display:block}#pace input{width:22px;height:22px;min-height:0;margin:2px 0 0;padding:0;flex:none;accent-color:#2b1503}#paceMsg{margin:0}#paceMsg:empty{display:none}
-#dHelp ul{margin:0 0 14px;padding-left:20px}#dHelp li{margin-bottom:8px}
+#dHelp ul{margin:0 0 14px;padding-left:20px}#dHelp li{margin-bottom:8px}#news h3{margin:10px 0 0}#news p{margin:0 0 6px;font-size:14px}
 #dIntro{padding:0;overflow:hidden;background:var(--pale)}
 #cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;outline-offset:-4px}#cards::-webkit-scrollbar{display:none}
 #cards section{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;padding:20px 20px 4px}
@@ -180,6 +180,13 @@ h3{font-size:18px;margin:0 0 8px}
 <li>Cloud save keeps all three pets online. Your recovery code brings them back on any phone, so keep it private.</li>
 <li>Alerts tell you when any active pet needs something. On iPhone, add the game to your Home Screen first and open it from the icon.</li>
 <li>A view code lets a phone widget show your pets. It can only look. With all three active, the widget can flip between them. Otherwise it shows the one you've picked.</li></ul></details>
+<details id="news"><summary>What's new</summary>
+<h3>Version 1.2.1</h3><p>Jan 1, 2027</p><ul><li>This update log.</li></ul>
+<h3>Version 1.2.0</h3><p>Jan 1, 2027</p><ul><li>Secret creatures. The Scrap Book shows a ??? tile while there are any left to find.</li><li>Fixed: a friend you'd just linked could vanish from the Fight screen for a moment.</li><li>Both of you need this version or later before you fight.</li></ul>
+<h3>Version 1.1.1</h3><p>Jan 1, 2027</p><ul><li>Every button beeps.</li></ul>
+<h3>Version 1.1.0</h3><p>Jan 1, 2027</p><ul><li>Sound, with an on and off switch at the bottom left of the main screen.</li><li>Fight history in the Scrap Book, with the score against each friend.</li><li>A Hall of Fame in the Scrap Book for pets that have died.</li></ul>
+<h3>Version 1.0.0</h3><p>Jan 1, 2027</p><ul><li>Sleeping pets keep their eyes shut. Awake ones blink and breathe.</li><li>The version number at the bottom right of the main screen.</li></ul>
+<h3>Before version numbers</h3><p>Dec 30, 2026 to Jan 1, 2027</p><ul><li>Run your pets one at a time or all three at once. Choose under Settings.</li><li>Intro cards for new players, plus the Scrap Book, Settings and Help buttons.</li><li>Three pets, each with its own casing: red plastic, dungeon brick and rusted metal.</li><li>An Android home screen widget, using a view code.</li><li>Friend codes and challenges. Both pets lock in when the challenge is sent.</li><li>Cloud save with a recovery code, and alerts.</li><li>Each pet gets its own alert when several need something at once.</li><li>A recovery code always asks before it replaces your pets.</li></ul></details>
 <button id="bIntro" class="alt full">Show the intro cards</button><button class="full" data-x>Close</button></dialog>
 <dialog id="dFight" aria-labelledby="hF"><h2 id="hF">Fight</h2>
 <div id="pals"></div><p class="err" id="pErr" role="alert"></p>

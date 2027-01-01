@@ -39,7 +39,7 @@ Turn on cloud save to keep a copy on the server. You get a private recovery code
 - `server/worker.js` is a small Cloudflare Worker that stores pets and sends alerts. `wrangler.jsonc` sets it up.
 - `config.js` tells the game where the server is. Leave it empty to play without one.
 - `node test/server.test.mjs` runs the server tests.
-- `node tools/stamp.mjs` updates the build number shown in the game. Run it before each commit, with a version such as `1.1.0` after it for a bigger release.
+- `node tools/stamp.mjs` updates the build number shown in the game. Run it before each commit, with a version such as `1.1.0` after it for a bigger release. Every new version needs an entry under What's new in Help, and the tool stops if there isn't one.
 
 ## Setting up the server
 
