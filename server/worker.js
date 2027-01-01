@@ -33,6 +33,14 @@ export default {
       const r = await ask(env, "pet:" + id, "/mail", { self: "pet:" + id, b });
       return reply(r.data, r.status);
     }
+    // Read-only status for a phone widget. A view code can look at one pet and do nothing else.
+    const vc = pathname.match(/^\/view\/([0-9A-HJKMNP-TV-Z]{16})$/);
+    if (vc && req.method === "GET") {
+      const { to } = (await ask(env, "vc:" + vc[1], "/alias", {})).data;
+      if (!to) return reply({ error: "none" }, 404);
+      const r = await ask(env, to, "/look", {});
+      return reply(r.data, r.status);
+    }
     return reply({ ok: true, name: "Scraplings server" }, pathname === "/" ? 200 : 404);
   },
 };
@@ -52,6 +60,10 @@ export class Pet {
     if (pathname === "/alias") { // friend code -> the pet it belongs to; never leaves the server
       const { to } = await req.json(); if (to) await this.db.put("to", to);
       return Response.json({ to: (await this.db.get("to")) || null });
+    }
+    if (pathname === "/look") {
+      const pet = await this.db.get("pet"); if (!pet) return Response.json({ error: "none" }, { status: 404 });
+      return Response.json({ looks: pet.looks || [], fights: (await this.box()).in.map(c => c.exp) });
     }
     if (pathname === "/mail" || pathname === "/peer") {
       if (!(await this.db.get("pet"))) return Response.json({ error: "none" }, { status: 404 });
@@ -73,6 +85,8 @@ export class Pet {
     pet.alerts = (Array.isArray(b.alerts) ? b.alerts : []).filter(a => a && Number.isFinite(a.t) && typeof a.text === "string")
       .slice(0, 60).map(a => ({ t: a.t, text: a.text.slice(0, 140) })).sort((x, y) => x.t - y.t);
     pet.line = (Array.isArray(b.line) ? b.line : []).filter(x => x && Number.isFinite(x.t) && (x.code === "" || okCode(x.code))).slice(0, 60).map(({ t, code }) => ({ t, code }));
+    // [time, species (-1 dead), PWR, belly, pep, messes, sick, asleep, lights]
+    pet.looks = (Array.isArray(b.looks) ? b.looks : []).filter(x => Array.isArray(x) && x.length === 9 && x.every(Number.isFinite)).slice(0, 200);
     if (b.unsub) pet.subs = pet.subs.filter(s => s.endpoint !== b.unsub);
     if (b.sub) {
       if (!validSub(b.sub)) return Response.json({ error: "bad subscription" }, { status: 400 });
@@ -98,7 +112,7 @@ export class Pet {
   save(m) { return this.db.put("mail", m); }
   // What a player may see. Friends' internal addresses are left out.
   view(m) {
-    return { fc: m.fc, name: m.name, friends: m.friends.map(({ fc, name }) => ({ fc, name })), fights: m.fights,
+    return { fc: m.fc, vc: m.vc || "", name: m.name, friends: m.friends.map(({ fc, name }) => ({ fc, name })), fights: m.fights,
       in: m.in.map(({ id, fc, code, exp, mine }) => ({ id, fc, code, exp, mine })), out: m.out.map(({ id, fc, code, exp, status }) => ({ id, fc, code, exp, status })) };
   }
 
@@ -107,6 +121,7 @@ export class Pet {
     if (!m.fc) { const fc = tag8(); await ask(this.env, "fc:" + fc, "/alias", { to: self }); m = await this.box(); if (!m.fc) { m.fc = fc; await this.save(m); } }
     const f = m.friends.find(x => x.fc === b.fc), peer = d => ask(this.env, f.to, "/peer", d);
     if (b.op === "name") { m.name = word(b.name, 14); await this.save(m); }
+    if (b.op === "view" && !m.vc) { const vc = tag8() + tag8(); await ask(this.env, "vc:" + vc, "/alias", { to: self }); m = await this.box(); if (!m.vc) { m.vc = vc; await this.save(m); } }
     if (b.op === "ack") { m.fights = m.fights.filter(x => !(Array.isArray(b.ids) && b.ids.includes(x.id))); await this.save(m); }
     if (b.op === "link") {
       if (!okCode(b.code)) return { error: "That friend code doesn't look right." };

@@ -94,7 +94,9 @@ textarea{width:100%;min-height:76px;font-size:16px;background:var(--pale);color:
 <div class="code small" id="cCode"></div><div class="row"><button id="cCopy" class="alt">Copy recovery code</button></div>
 <p style="margin:20px 0 6px"><label for="cMode">Alert me about</label></p>
 <select id="cMode" class="wide"><option value="all">Everything</option><option value="urgent">Emergencies only</option></select>
-<button id="cPush">Turn on alerts</button></div>
+<button id="cPush">Turn on alerts</button>
+<p style="margin:20px 0 6px"><b>Phone widget</b></p><p>A view code lets a widget show your pet. It can only look, so it's safe to share.</p>
+<div class="code small" id="vCode" hidden></div><button id="bView" class="alt">Get view code</button></div>
 <p id="cMsg" role="status" style="margin-top:14px"></p></div>
 <div><h2>Back it up</h2>
 <p>Your pet lives in this browser unless you turn on cloud save. You can also copy its save somewhere safe, or paste one here to move phones.</p>
@@ -597,6 +599,9 @@ function playFights(){if(anim||["dRes","dTrain","dStats"].some(i=>$(i).open))ret
 $("dRes").addEventListener("close",playFights);
 $("bNeed").onclick=async()=>{$("cOn").click();for(let i=0;i<60&&!C.rev;i++)await new Promise(r=>setTimeout(r,100));if(C.on){await mailbox();palUI();$("dLink").open=true;$("dCode").open=false}else $("pErr").textContent="Can't reach the server. Try again in a minute."};
 $("bFc").onclick=e=>{if(mail.fc){copy(show(mail.fc),e.target,$("fCode"));setTimeout(()=>e.target.textContent="Copy friend code",2500)}};
+const fours=c=>c.match(/.{4}/g).join("-");
+$("bView").onclick=async e=>{const b=e.target;if(!mail.vc){b.disabled=true;try{await post({op:"view"})}catch(x){cSay("Can't reach the server. Try again in a minute.")}b.disabled=false;if(!mail.vc)return;$("vCode").textContent=fours(mail.vc);$("vCode").hidden=false;b.textContent="Copy view code";return}
+  $("vCode").textContent=fours(mail.vc);$("vCode").hidden=false;copy(fours(mail.vc),b,$("vCode"));setTimeout(()=>b.textContent="Copy view code",2500)};
 $("pName").onchange=e=>mailDo({op:"name",name:e.target.value});
 $("bLink").onclick=async e=>{const c=tidy($("pCode").value);if(c.length!==8)return $("pErr").textContent="A friend code has 8 letters and numbers.";if($("pName").value.trim()!==mail.name)await mailDo({op:"name",name:$("pName").value});if(await mailDo({op:"link",code:c},e.target)){$("pCode").value="";$("dLink").open=false}};
 if("serviceWorker"in navigator)navigator.serviceWorker.addEventListener("message",e=>{if(e.data==="mail")mailbox()});
@@ -609,10 +614,11 @@ const call=(id,body,keep)=>fetch(API+"/pet",{method:body?"PUT":"GET",headers:{"x
 function touch(){if(!C.on)return;C.dirty=1;keepC();clearTimeout(pushT);pushT=setTimeout(()=>sync(),1200)}
 function take(d){const o=adopt(d.state);if(!o)return false;S=o;C.rev=d.rev;C.mode=d.mode==="urgent"?"urgent":"all";C.dirty=0;keepC();tick();after();cloudUI();return true}
 // Play the pet forward with nobody touching it, and note when it will want something.
+let looks=[]; // its full status as time passes, for the phone widget
 let line=[]; // what this pet will be, and its PWR, as time passes: lets the server lock it in for a challenge
-function forecast(){line=[];let lk=null;if(!stage()||S.dead){line=[{t:0,code:""}];return[]}const real=S,n0=note,f0=flash,out=[],mark=t=>{const k=S.dead?"":S.sp+":"+power();if(k!==lk){lk=k;line.push({t,code:k&&lock()})}},add=(t,text,urgent)=>{if(urgent||C.mode==="all")out.push({t,text})};
+function forecast(){line=[];looks=[];let lk=null,sk="";const see=t=>{const v=[S.dead?-1:S.sp,S.dead||!stage()?0:power(),S.hun,S.pep,S.poo,S.sick?1:0,asleep(t)?1:0,S.lite?1:0],k=v.join();if(k!==sk&&looks.length<200){sk=k;looks.push([t,...v])}};see(S.last);if(!stage()||S.dead){line=[{t:0,code:""}];return[]}const real=S,n0=note,f0=flash,out=[],mark=t=>{const k=S.dead?"":S.sp+":"+power();if(k!==lk){lk=k;line.push({t,code:k&&lock()})}},add=(t,text,urgent)=>{if(urgent||C.mode==="all")out.push({t,text})};
   S=structuredClone(S); // work on a copy, never the live pet
-  let t=S.last;mark(0);for(let i=0;i<2880&&!S.dead&&out.length<50;i++){const p={...S},z=asleep(t);t+=MIN;minute(t);mark(t);const n=SP[p.sp][0],kid=stage()>1;
+  let t=S.last;mark(0);for(let i=0;i<2880&&!S.dead&&out.length<50;i++){const p={...S},z=asleep(t);t+=MIN;minute(t);mark(t);see(t);const n=SP[p.sp][0],kid=stage()>1;
     if(S.dead){add(t,n+" didn't make it. "+S.why,1);break}
     if(S.sp!==p.sp){add(t,n+" is changing into something. Go look.");continue}
     if(kid&&S.hun===1&&p.hun===2)add(t,n+" is getting hungry.");
@@ -625,8 +631,8 @@ function forecast(){line=[];let lk=null;if(!stage()||S.dead){line=[{t:0,code:""}
     if(kid&&!z&&asleep(t)&&S.lite)add(t,n+" is trying to sleep. Hit the lights.")}
   S=real;note=n0;flash=f0;return out}
 async function sync(extra={},keep){if(!C.on||!API)return false;if(busy){again=1;return false}busy=1;clearTimeout(pushT);let ok=false;
-  try{tick();const sent=C.dirty;C.dirty=0;const r=await call(C.id,{base:C.rev,state:S,mode:C.mode,alerts:forecast(),line,...extra},keep),d=await r.json();
-    if(r.ok){C.rev=d.rev;C.v=2;ok=d;cSay("Saved online.")}
+  try{tick();const sent=C.dirty;C.dirty=0;const r=await call(C.id,{base:C.rev,state:S,mode:C.mode,alerts:forecast(),line,looks,...extra},keep),d=await r.json();
+    if(r.ok){C.rev=d.rev;C.v=3;ok=d;cSay("Saved online.")}
     else if(r.status===409){if(anim||document.querySelector("dialog[open]")){C.dirty=1}else{take(d);cSay("Loaded a newer save from your other device.")}if(extra.sub||extra.unsub){busy=0;return sync(extra)}}
     else{C.dirty=sent;cSay(d.error==="full"?"The server has all the pets it can hold.":"The server didn't accept that save.")}
   }catch(e){C.dirty=1;cSay("Can't reach the server. It'll try again.")}
@@ -653,7 +659,7 @@ $("cPush").onclick=async e=>{const b=e.target;
   }catch(x){cSay("Couldn't turn on alerts. Try again.")}b.disabled=false;keepC();cloudUI()};
 // run
 function boot(h){let had=0;try{const o=adopt(JSON.parse(localStorage.getItem(KEY)));if(o){S=o;had=1}else if(h&&h.S)S=adopt(h.S)||S}catch(e){if(h&&h.S)S=adopt(h.S)||S}
-  try{const c=JSON.parse(localStorage.getItem(CK));if(c&&/^[0-9A-Z]{20}$/.test(c.id))C={on:c.on?1:0,id:c.id,rev:c.rev|0,dirty:c.dirty?1:0,mode:c.mode==="urgent"?"urgent":"all",push:c.push?1:0,v:c.v|0};if(had&&C.on&&C.v!==2)C.dirty=1;if(!had){C.rev=0;C.dirty=0}}catch(e){} // no local pet: take the cloud copy
+  try{const c=JSON.parse(localStorage.getItem(CK));if(c&&/^[0-9A-Z]{20}$/.test(c.id))C={on:c.on?1:0,id:c.id,rev:c.rev|0,dirty:c.dirty?1:0,mode:c.mode==="urgent"?"urgent":"all",push:c.push?1:0,v:c.v|0};if(had&&C.on&&C.v!==3)C.dirty=1;if(!had){C.rev=0;C.dirty=0}}catch(e){} // no local pet: take the cloud copy
   if(h&&h.r)$("rival").value=h.r;tick();if(note)setTimeout(()=>{note="";ui()},6000);after();draw();cloudUI();pull();mailbox();
   setInterval(()=>{if(!document.hidden&&LINK()&&(mail.friends.length||$("dFight").open))mailbox()},15000);
   setInterval(()=>{if(!document.hidden)draw()},140);setInterval(()=>{tick();after()},5000);
