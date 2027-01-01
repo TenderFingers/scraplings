@@ -69,7 +69,7 @@ body{min-height:100dvh}#toy{max-width:480px;margin:auto;padding:12px 16px 28px}
 <button id="kClean">Clean</button><button id="kHeal">Heal</button><button id="kLight">Lights</button><button id="kStats">Stats</button>
 </div>
 <nav id="menu" aria-label="More"><button id="mBook" class="alt">Scrap Book</button><button id="mSave" class="alt">Settings</button><button id="mHelp" class="alt">Help</button></nav>
-<div id="foot"><button id="mute">Sound on</button><p id="ver">Version 1.3.0, build 18</p></div>
+<div id="foot"><button id="mute">Sound on</button><p id="ver">Version 1.4.0, build 19</p></div>
 <div id="nosave" hidden>This browser isn't letting the game save. Open the link in Safari or Chrome, outside private browsing.</div>
 </main>
 
@@ -166,7 +166,7 @@ h3{font-size:18px;margin:0 0 8px}
 <li>They have 24 hours to accept. Training after the challenge won't change that fight.</li>
 <li>Spark beats Sludge, Sludge beats Rust, Rust beats Spark. The edge is worth 25% PWR.</li>
 <li>No signal, or feeling old school? "Fight by code" still works. Type in each other's codes.</li>
-<li>Nobody around? Spar with a stray.</li>
+<li>Nobody around? Spar with a stray, or with another of your own pets. Your own pets spend 1 pep each and never hurt each other.</li>
 <li>Fights with friends are written down in the Scrap Book, with the score against each one.</li></ul></details>
 <details><summary>Three pets</summary><ul>
 <li>You can keep three. Tap one, use the arrows, or swipe the screen to switch.</li>
@@ -184,6 +184,7 @@ h3{font-size:18px;margin:0 0 8px}
 <li>Alerts tell you when any active pet needs something. On iPhone, add the game to your Home Screen first and open it from the icon.</li>
 <li>A view code lets a phone widget show your pets. It can only look. With all three active, the widget can flip between them. Otherwise it shows the one you've picked.</li></ul></details>
 <details id="news"><summary>What's new</summary>
+<h3>Version 1.4.0</h3><p>Jan 1, 2027</p><ul><li>Spar with your own pets. Pick one under Fight. It costs 1 pep each, counts as a fight for both, and nobody gets hurt.</li></ul>
 <h3>Version 1.3.0</h3><p>Jan 1, 2027</p><ul><li>Taunts. Send one with a challenge, and the winner gets the last word after the fight. Write your own or tap Suggest.</li><li>The game chirps when a pet starts needing something, or a challenge comes in, while it's open.</li></ul>
 <h3>Version 1.2.1</h3><p>Jan 1, 2027</p><ul><li>This update log.</li></ul>
 <h3>Version 1.2.0</h3><p>Jan 1, 2027</p><ul><li>Secret creatures. The Scrap Book shows a ??? tile while there are any left to find.</li><li>Fixed: a friend you'd just linked could vanish from the Fight screen for a moment.</li><li>Both of you need this version or later before you fight.</li></ul>
@@ -206,7 +207,7 @@ h3{font-size:18px;margin:0 0 8px}
 <p style="margin:16px 0 0"><label for="rival">Their code</label></p><input id="rival" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false">
 <button id="bGo" class="full" style="margin-top:0">Connect</button><p class="err" id="fErr" role="alert"></p></details>
 <p class="err" id="sErr" role="alert"></p>
-<button id="bSpar" class="alt full">Spar with a stray (1 pep)</button><button class="alt full" data-x>Close</button></dialog>
+<button id="bSpar" class="alt full">Spar with a stray (1 pep)</button><div id="ownSpar"></div><button class="alt full" data-x>Close</button></dialog>
 <dialog id="dRes" aria-labelledby="hR"><h2 id="hR"></h2><div class="vs"><div><b id="rA"></b><span id="nA"></span></div><span>vs</span><div><b id="rB"></b><span id="nB"></span></div></div>
 <p id="rTxt"></p><p id="rWord" role="status"></p><div id="rFriend"><p>Match check <b id="rChk"></b>. It should be the same on both phones.</p><p>If they haven't entered your code yet, it was <b id="rOld"></b>.</p></div><div id="rBrag"></div><button class="full" data-x>Done</button></dialog>
 <dialog id="dTrain" aria-labelledby="hT"><h2 id="hT">Train</h2><p id="tTxt"></p><div id="track"><div id="zone"></div><div id="core"></div><div id="needle"></div></div><button id="bHit" class="full">Hit</button><button class="alt full" data-x>Stop</button></dialog>
@@ -677,7 +678,7 @@ function draw(){f++;fb.fill(0);const G=38;
     if(!S.lite)for(let i=0;i<fb.length;i++)fb[i]=3-fb[i]>1?3:fb[i]===3?1:2}
   flush()}
 function fightFrame(G){const a=anim,t=a.t++,R=10,n=t/R|0,q=t%R;box(0,G,W,1,3);
-  if(n>=a.hits.length){const e=t-a.hits.length*R,l=a.win?"foe":"me";if(e===0)beep(a.win?"win":"lose");spr(a.me,5,G-(a.win&&e%4<2?3:0),{inv:l==="me"&&e%2});if(!(l==="foe"&&e>6))spr(a.foe,39,G-(!a.win&&e%4<2?3:0),{inv:l==="foe"&&e%2});
+  if(n>=a.hits.length){const e=t-a.hits.length*R,l=a.win?"foe":"me";if(e===0)beep(a.win||a.own?"win":"lose");spr(a.me,5,G-(a.win&&e%4<2?3:0),{inv:l==="me"&&e%2});if(!(l==="foe"&&e>6))spr(a.foe,39,G-(!a.win&&e%4<2?3:0),{inv:l==="foe"&&e%2});
     if(e>12){anim=null;a.done()}return}
   const [who,hit]=a.hits[n],L=who===0,struck=hit&&q>6;if(q===2)beep("zap");if(q===7)beep(hit?"thud":"dodge");
   spr(a.me,5+(L&&q<2?3:0),G-(!L&&!hit&&q>5?6:0),{inv:!L&&struck&&q%2});
@@ -741,7 +742,7 @@ $("bed").onchange=e=>{tick();S.bed=+e.target.value;S.glare=0;after();touch()};
 $("kStats").onclick=()=>{tick();const s=SP[S.sp];$("hS").textContent=s[0];$("sList").innerHTML=[["Stage",STAGE[s[1]]],["Type",TYPE[s[2]]],["PWR",power()],["Age",dur(Date.now()-S.born)],["Trained this stage",S.sEff],["Care mistakes this stage",S.m],["Record this stage",S.w+" of "+S.b+" won"],["Lifetime record",S.tw+" of "+S.tb+" won"],["PWR from past pets",S.bonus]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("");$("bed").value=S.bed;$("dStats").showModal()};
 // fights
 function fightUI(){const c=mine(),me=unpack(c),old=me.sp!==S.sp||me.p!==power();$("myCode").textContent=show(c);$("stale").hidden=$("bFresh").hidden=!old;$("stale").textContent=`This code still says ${SP[me.sp][0]}, PWR ${me.p}. Update it only if they haven't used it yet.`;$("bCode").textContent="Copy code"}
-$("kFight").onclick=act(()=>{for(const i of["fErr","pErr","sErr"])$(i).textContent="";const linked=API&&C.on;fightUI();palUI();$("dLink").open=!!linked&&!mail.friends.length;$("dCode").open=!linked;$("dFight").showModal();mailbox()});
+$("kFight").onclick=act(()=>{for(const i of["fErr","pErr","sErr"])$(i).textContent="";const linked=API&&C.on;fightUI();palUI();ownUI();$("dLink").open=!!linked&&!mail.friends.length;$("dCode").open=!linked;$("dFight").showModal();mailbox()});
 $("bFresh").onclick=()=>{S.code="";fightUI();touch()};
 async function copy(t,b,el){try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch(e){b.textContent="Press and hold to copy";if(el.select)el.select();else getSelection().selectAllChildren(el)}}
 $("bCode").onclick=e=>copy(show(mine()),e.target,$("myCode"));
@@ -752,17 +753,25 @@ $("bGo").onclick=()=>{tick();const c=tidy($("rival").value),foe=unpack(c);let er
 $("bSpar").onclick=()=>{tick();if(S.dead||asleep())return $("sErr").textContent="It's in no state to spar right now.";if(S.sick)return $("sErr").textContent="Not while it's sick.";if(!S.pep)return $("sErr").textContent="No pep left. Give it a snack first.";
   const p=power(),c=SP.map((s,i)=>i).filter(i=>SP[i][1]===stage()&&i<SECRET),sp=c[Math.random()*c.length|0];
   const tag=()=>Math.random()*32768|0;begin(unpack(pack(S.sp,p,tag())),unpack(pack(sp,Math.max(1,Math.round(p*(.7+Math.random()*.4))),tag())),false)};
-function begin(me,foe,friend,link){const r=duel(me,foe,link?link.seed:""),old=me.code;$("dFight").close();let hurt=false;
+// Spar with another of your own pets. Each spends 1 pep and it counts as a fight for both, but nobody gets hurt.
+const label=(p,i)=>SP[p.sp][0]+([S,...S.bench].filter(x=>x&&!x.dead&&x.sp===p.sp).length>1?" in slot "+(i+1):"");
+function ownUI(){$("ownSpar").replaceChildren(...S.bench.map((p,i)=>{if(!p||!p.sp||p.dead)return"";const b=document.createElement("button");b.className="alt full";b.textContent=`Spar with your ${label(p,i)} (1 pep each)`;b.onclick=()=>ownSpar(i);return b}))}
+function ownSpar(i){tick();const o=S.bench[i],no=t=>{beep("no");$("sErr").textContent=t};if(!o||o.dead||S.dead)return no("It's in no state to spar right now.");
+  for(const [p,k] of[[S,S.slot],[o,i]]){const n=label(p,k);if(sleepy(p))return no(n+" is asleep.");if(p.sick)return no(n+" is sick.");if(!p.pep)return no(n+" has no pep left. Give it a snack first.")}
+  let w=0;others(j=>{if(j===i)w=power()});const tag=()=>Math.random()*32768|0;begin(unpack(pack(S.sp,power(),tag())),unpack(pack(o.sp,w,tag())),false,null,i)}
+function begin(me,foe,friend,link,own=-1){const r=duel(me,foe,link?link.seed:""),old=me.code;$("dFight").close();let hurt=false;
   if(link)S.used=[...S.used,link.id].slice(-60);
   const t=!link||S.pid===link.pid?S:S.bench.find(p=>p&&p.pid===link.pid); // the pet that was locked in, even if it's paused now
-  if(t&&!t.dead&&t.sp){t.tb++;t.b++;if(r.win){t.tw++;t.w++;t.eff++}if(t.pep)t.pep--;hurt=!r.win&&r.loser===0&&!t.sick;if(hurt)t.sick=1}if(friend)S.code="";
+  if(t&&!t.dead&&t.sp){t.tb++;t.b++;if(r.win){t.tw++;t.w++;t.eff++}if(t.pep)t.pep--;hurt=own<0&&!r.win&&r.loser===0&&!t.sick;if(hurt)t.sick=1}if(friend)S.code="";
   if(!S.dex.includes(foe.sp))S.dex.push(foe.sp);
+  const mate=S.bench[own],names=mate&&[label(S,S.slot),label(mate,own)];if(mate){mate.tb++;mate.b++;if(!r.win){mate.tw++;mate.w++;mate.eff++}if(mate.pep)mate.pep--}
   if(link||friend)chronicle(link?link.fc:"",link?((mail.friends.find(f=>f.fc===link.fc)||{}).name||"").slice(0,14):"",me,foe,r.win);
   const w=r.win?0:1,hits=[];for(let i=0;i<r.loser;i++)hits.push([w,1],[1-w,1]);hits.push([1-w,0],[w,1]);while(hits.filter(h=>h[0]===w&&h[1]).length<3)hits.push([w,1]);
-  save();touch();anim={me:me.sp,foe:foe.sp,hits,hp:[3,3],win:r.win,t:0,done(){
+  save();touch();anim={me:me.sp,foe:foe.sp,hits,hp:[3,3],win:r.win,own:!!mate,t:0,done(){
     $("hR").textContent=r.win?"You won":"You lost";$("rA").textContent=me.p;$("rB").textContent=foe.p;$("nA").textContent="Your "+SP[me.sp][0];$("nB").textContent=(link?palName(link.fc)+"'s ":friend?"Their ":"Stray ")+SP[foe.sp][0];
+    if(mate){$("hR").textContent=names[r.win?0:1]+" won";$("nA").textContent=names[0];$("nB").textContent=names[1]}
     const ta=SP[me.sp][2],tb=SP[foe.sp][2],edge=beats(ta,tb)?`${TYPE[ta]} beats ${TYPE[tb]}, so you had the edge. `:beats(tb,ta)?`${TYPE[tb]} beats ${TYPE[ta]}, so they had the edge. `:"";
-    $("rTxt").textContent=edge+`Your odds were ${r.chance}%.`+(hurt?" It got hurt and needs medicine.":"");$("rFriend").hidden=!friend;$("dRes").dataset.fight=link?link.id:"";$("rWord").textContent="";$("rBrag").replaceChildren();if(link&&r.win)brag(link);$("rChk").textContent=r.chk;$("rOld").textContent=show(old);after();$("dRes").showModal();listen()}};
+    $("rTxt").textContent=mate?(beats(ta,tb)?`${TYPE[ta]} beats ${TYPE[tb]}, so ${names[0]} had the edge. `:beats(tb,ta)?`${TYPE[tb]} beats ${TYPE[ta]}, so ${names[1]} had the edge. `:"")+`${names[0]}'s odds were ${r.chance}%. Nobody got hurt.`:edge+`Your odds were ${r.chance}%.`+(hurt?" It got hurt and needs medicine.":"");$("rFriend").hidden=!friend;$("dRes").dataset.fight=link?link.id:"";$("rWord").textContent="";$("rBrag").replaceChildren();if(link&&r.win)brag(link);$("rChk").textContent=r.chk;$("rOld").textContent=show(old);after();$("dRes").showModal();listen()}};
   scrollTo({top:0});ui()}
 // backup
 $("bCopy").onclick=e=>{tick();const t=btoa(JSON.stringify(S));$("save").value=t;copy(t,e.target,$("save"));setTimeout(()=>e.target.textContent="Copy save",2500)};
