@@ -10,7 +10,11 @@
 /* One fixed toy palette in both themes: red plastic, green LCD, yellow keys, oxblood underside */
 :root{color-scheme:light;--red:#c93519;--deep:#3d100b;--lcd:#b7c78f;--ink:#1b2417;--key:#ffd240;--pale:#ffe9d6}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--red);color:#fff;font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+/* Each pet slot has its own casing around the screen: red plastic, dungeon brick, rusted metal */
+html{--wall:var(--red);--shade:#8f200b;background:var(--deep)}
+html[data-slot="1"]{--wall:#1b1b22 url(walls/brick.png) 50% 0/384px 288px;--shade:#0b0b10;--deep:#15151b}
+html[data-slot="2"]{--wall:#7c4424 url(walls/rust.png) 50% 0/512px 512px;--shade:#3a1a0b;--deep:#26120a}
+body{margin:0;background:var(--wall);image-rendering:pixelated;color:#fff;font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
 h2{font-size:32px}p{margin:0 0 12px;max-width:65ch}
 button,input,select,textarea{font:500 16px/1.2 Rubik,system-ui,sans-serif;min-height:44px;border-radius:12px;border:0;padding:10px 14px}
@@ -27,9 +31,9 @@ button.alt{background:var(--pale);box-shadow:0 4px 0 #b08a72}
 <style>
 #toy{max-width:480px;margin:auto;padding:12px 16px 32px}
 #toy header{display:flex;justify-content:space-between;align-items:end;margin-bottom:10px}
-#toy h1{font-size:34px;text-shadow:0 3px 0 #8f200b}
+#toy h1{font-size:34px;text-shadow:0 3px 0 var(--shade)}#gen{text-shadow:0 1px 3px var(--shade),0 0 2px var(--shade)}
 #gen{font-weight:500}
-.bezel{background:linear-gradient(#2a2523,#161211);border-radius:22px 22px 44px 22px;padding:16px 16px 14px;box-shadow:inset 0 2px 0 #5b514d,0 6px 0 #8f200b}
+.bezel{background:linear-gradient(#2a2523,#161211);border-radius:22px 22px 44px 22px;padding:16px 16px 14px;box-shadow:inset 0 2px 0 #5b514d,0 6px 0 var(--shade)}
 #lcd{display:block;width:100%;aspect-ratio:64/42;background:var(--lcd);border-radius:6px;box-shadow:inset 0 5px 0 #0003;cursor:pointer}
 #msg{min-height:48px;margin:10px 0 6px;color:#fff;font-weight:500;display:flex;align-items:center}
 .bars{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;font-size:14px;color:#e8dcd4}
@@ -38,6 +42,12 @@ button.alt{background:var(--pale);box-shadow:0 4px 0 #b08a72}
 #keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 10px;margin-top:20px}
 #keys button{padding:10px 2px}
 #keys button.hot{background:#fff;box-shadow:0 4px 0 #b08a72}
+#roster{display:grid;grid-template-columns:44px repeat(3,minmax(0,1fr)) 44px;gap:8px;margin-top:20px}
+#roster button{padding:4px 2px;font-size:13px;line-height:1.15}#roster .step{font-size:24px}
+#roster .pet{background:#8b977a;color:#1b2417;box-shadow:0 4px 0 #4d5742;display:grid;justify-items:center;gap:2px;align-content:center;min-height:68px;overflow-wrap:anywhere}
+#roster .pet canvas{width:40px;height:40px;opacity:.7}#roster .pet[aria-pressed=true]{background:var(--lcd);outline:3px solid var(--key);outline-offset:0}#roster .pet[aria-pressed=true] canvas{opacity:1}
+#roster .pet:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#lcd{touch-action:pan-y}
 #big{width:100%;margin-top:20px;font-size:19px;min-height:58px}
 #nosave{margin-top:16px;background:var(--deep);padding:12px;border-radius:12px}
 </style>
@@ -48,6 +58,7 @@ button.alt{background:var(--pale);box-shadow:0 4px 0 #b08a72}
 <div id="msg" role="status"></div>
 <div class="bars"><div>Belly<div class="pips" id="hun"></div></div><div>Pep<div class="pips" id="pep"></div></div><div>PWR<b id="pwr">0</b></div></div>
 </div>
+<div id="roster" role="group" aria-label="Your three pets"><button class="step" id="rPrev" aria-label="Previous pet">&lsaquo;</button><button class="pet" id="r0"></button><button class="pet" id="r1"></button><button class="pet" id="r2"></button><button class="step" id="rNext" aria-label="Next pet">&rsaquo;</button></div>
 <button id="big" hidden></button>
 <div id="keys">
 <button id="kFeed">Feed</button><button id="kSnack">Snack</button><button id="kTrain">Train</button><button id="kFight">Fight</button>
@@ -80,6 +91,8 @@ textarea{width:100%;min-height:76px;font-size:16px;background:var(--pale);color:
 <li>No signal, or feeling old school? "Fight by code" still works. Type in each other's codes.</li>
 <li>Spark beats Sludge, Sludge beats Rust, Rust beats Spark. The edge is worth 25% PWR.</li></ul></div>
 <div><h2>Keep it alive</h2><ul>
+<li>You can keep three pets. Tap one, use the arrows, or swipe the screen to switch.</li>
+<li>Only the pet you've picked gets hungry, ages or evolves. The other two are frozen until you pick them.</li>
 <li>Time runs while the game is closed, except while it sleeps.</li>
 <li>An empty belly, a messy floor, or lights left on at bedtime count as care mistakes.</li>
 <li>Mistakes, training and fights decide what it turns into.</li>
@@ -99,7 +112,7 @@ textarea{width:100%;min-height:76px;font-size:16px;background:var(--pale);color:
 <div class="code small" id="vCode" hidden></div><button id="bView" class="alt">Get view code</button></div>
 <p id="cMsg" role="status" style="margin-top:14px"></p></div>
 <div><h2>Back it up</h2>
-<p>Your pet lives in this browser unless you turn on cloud save. You can also copy its save somewhere safe, or paste one here to move phones.</p>
+<p>Your pets live in this browser unless you turn on cloud save. You can also copy a save of all three. To add a pet from an older save, pick an empty slot first, then paste it here.</p>
 <textarea id="save" aria-label="Save text" autocomplete="off" spellcheck="false"></textarea>
 <div class="row"><button id="bCopy">Copy save</button><button id="bLoad" class="alt">Load save</button></div>
 <p id="saveMsg" role="status" style="margin-top:12px"></p></div>
@@ -415,15 +428,24 @@ const OPEN=SPR.map(a=>{const h=a.length,o=a.map(r=>r.map(()=>false)),q=[];for(le
 const MIN=6e4,HOUR=36e5,DAY=864e5;
 
 // ---------- state ----------
-const KEY="scraplings1",clean=(gen=1,bonus=0)=>({v:1,sp:0,crack:0,born:0,since:0,last:Date.now(),hun:3,pep:3,poo:0,sick:0,lite:1,m:0,eff:0,sEff:0,b:0,w:0,tb:0,tw:0,gen,bonus,bed:23,hT:0,pT:0,oT:0,empty:0,sickM:0,mess:0,glare:0,snk:0,sT:0,dead:0,why:"",code:"",used:[],dex:[0]});
+const KEY="scraplings1",clean=(gen=1,bonus=0)=>({v:1,sp:0,crack:0,born:0,since:0,last:Date.now(),hun:3,pep:3,poo:0,sick:0,lite:1,m:0,eff:0,sEff:0,b:0,w:0,tb:0,tw:0,gen,bonus,bed:23,hT:0,pT:0,oT:0,empty:0,sickM:0,mess:0,glare:0,snk:0,sT:0,dead:0,why:"",code:"",used:[],dex:[0],pid:0,slot:0,bench:[null,null,null]});
 let mail={fc:"",name:"",friends:[],in:[],out:[],fights:[]};const palName=fc=>(mail.friends.find(f=>f.fc===fc)||{}).name||"Your friend";
 let S=clean(),canSave=true,note="",flash=0,anim=null;
-function adopt(o){ // accept only known fields of the right kind
+// S is the pet you've picked. The other two wait in S.bench, frozen, and time doesn't touch them.
+// The scrap book and the list of settled fights are shared, so they stay with S.
+const strip=({bench,slot,dex,used,...pet})=>pet;
+const putIn=(pet,slot,bench)=>{const b=bench.slice();b[slot]=null;return{...pet,slot,bench:b}};
+function swapTo(i){i=(i+3)%3;if(i===S.slot||anim||document.querySelector("dialog[open]"))return;tick();const now=Date.now(),b=S.bench.slice(),old=S;
+  b[old.slot]=old.sp||old.crack?strip(old):null;const p=b[i],n=p?{...clean(),...p}:{...clean(),bed:old.bed},gone=p?Math.max(0,now-n.last):0;
+  for(const k of["born","since","dead"])if(n[k])n[k]+=gone; // skip the time it spent frozen
+  n.last=now;n.dex=old.dex;n.used=old.used;S=putIn(n,i,b);if(!S.lite&&!asleep())S.lite=1;note="";flash=0;after();touch()}
+function adopt(o,inner){ // accept only known fields of the right kind
   if(!o||o.v!==1||!SP[o.sp])return null;const n=clean();
-  for(const k in n){const a=n[k],b=o[k];
+  n.slot=[0,1,2].includes(o.slot)?o.slot:0;if(!inner&&Array.isArray(o.bench))n.bench=[0,1,2].map(i=>{const p=i===n.slot?null:adopt(o.bench[i],1);return p&&strip(p)});
+  for(const k in n){if(k==="slot"||k==="bench")continue;const a=n[k],b=o[k];
     if(Array.isArray(a)){if(Array.isArray(b))n[k]=b.filter(x=>k==="dex"?SP[x]:/^[0-9A-Z]{8}$/.test(x)).slice(-60)}
     else if(typeof a===typeof b&&(typeof a==="string"?b.length<90:Number.isFinite(b)))n[k]=b}
-  n.hun=Math.max(0,Math.min(4,n.hun|0));n.pep=Math.max(0,Math.min(4,n.pep|0));n.poo=Math.max(0,Math.min(4,n.poo|0));n.bed=((n.bed|0)%24+24)%24;
+  n.hun=Math.max(0,Math.min(4,n.hun|0));n.pep=Math.max(0,Math.min(4,n.pep|0));n.poo=Math.max(0,Math.min(4,n.poo|0));n.bed=((n.bed|0)%24+24)%24;if(!n.pid)n.pid=n.born;
   if(n.code&&!unpack(n.code))n.code="";return n}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canSave=false}$("nosave").hidden=canSave}
 const stage=()=>SP[S.sp][1];
@@ -519,14 +541,24 @@ function ui(){const st=stage(),live=st&&!S.dead;$("msg").textContent=mood();pips
   $("gen").textContent=live?SP[S.sp][0]+", gen "+S.gen:"Gen "+S.gen;$("keys").hidden=!live;$("big").hidden=!!live;$("big").textContent=S.dead?"Start the next egg":"Tap the egg";
   const z=live&&asleep();for(const k of["kFeed","kSnack","kTrain"])$(k).disabled=z||!!anim;$("kFight").disabled=!!anim;$("kHeal").disabled=!S.sick;$("kClean").disabled=!S.poo;
   $("kHeal").className=S.sick?"hot":"";$("kClean").className=S.poo>1?"hot":"";$("kFeed").className=S.hun<2?"hot":"";$("kLight").className=z&&S.lite?"hot":"";$("kFight").className=mail.in.length?"hot":""}
+let rosterKey="";
+function roster(){document.documentElement.dataset.slot=S.slot;document.querySelector("meta[name=theme-color]").content=["#c93519","#1b1b22","#7c4424"][S.slot];
+  const all=[0,1,2].map(i=>i===S.slot?S:S.bench[i]),k=S.slot+all.map(p=>p?p.sp+":"+!!p.dead+!!p.crack:"-").join();if(k===rosterKey)return;rosterKey=k;
+  all.forEach((p,i)=>{const b=$("r"+i),on=i===S.slot,live=p&&p.sp&&!p.dead,name=!p||!p.sp?(p&&p.crack?"Egg":"Empty"):p.dead?"Gone":SP[p.sp][0],c=document.createElement("canvas"),g=c.getContext("2d");c.width=c.height=20;
+    const rows=p&&p.dead?SMALL.grave.map(r=>[...r].map(x=>({"#":3,"+":2}[x]||0))):SPR[p?p.sp:0],w=rows[0].length;rows.forEach((r,y)=>r.forEach((v,x)=>{if(v){g.fillStyle=["","#9fb077","#64754a","#1b2417"][v];g.fillRect((20-w)/2+x,20-rows.length+y,1,1)}}));
+    b.replaceChildren(c,name);b.setAttribute("aria-pressed",on);b.setAttribute("aria-label","Pet "+(i+1)+", "+name+(on?", active":live?", frozen":""))})}
 let dexKey="";
 function dex(){const k=S.dex.join();if(k===dexKey)return;dexKey=k;$("dex").innerHTML=SP.map((s,i)=>i?`<div><canvas width="80" height="80" data-i="${i}"></canvas>${S.dex.includes(i)?`${s[0]}<small>${STAGE[s[1]]}, ${TYPE[s[2]]}</small>`:`Unknown<small>${STAGE[s[1]]}</small>`}</div>`:"").join("");
   $("dex").querySelectorAll("canvas").forEach(c=>{const g=c.getContext("2d"),a=SPR[+c.dataset.i],known=S.dex.includes(+c.dataset.i);a.forEach((r,j)=>r.forEach((v,x)=>{if(!v)return;g.fillStyle=known?["","#9fb077","#64754a","#1b2417"][v]:"#8fa168";g.fillRect(x*4,(20-a.length+j)*4,4,4)}))})}
 let noteT=0;const say=t=>{note=t;clearTimeout(noteT);noteT=setTimeout(()=>{note="";ui()},3500);after()};
-const after=()=>{save();ui();dex()};
+const after=()=>{save();ui();dex();roster()};
 const act=fn=>()=>{tick();if(anim)return;if(!stage()||S.dead)return after();fn();after();touch()};
-function tapEgg(){if(S.dead){const b=Math.min(20,S.bonus/2+Math.min(S.eff,CAP[stage()])/5|0),d=S.dex,bed=S.bed,u=S.used;S=clean(S.gen+1,b);S.dex=d;S.bed=bed;S.used=u;note=""}
-  else if(!stage()){if(++S.crack>=6){const t=Date.now();S.born=S.last=t;become(1,t);say("It's a Blip! Feed it and train it. It grows up in 30 minutes.");touch();return}}after();touch()}
+function tapEgg(){if(S.dead){const b=Math.min(20,S.bonus/2+Math.min(S.eff,CAP[stage()])/5|0),d=S.dex,bed=S.bed,u=S.used;S=putIn(clean(S.gen+1,b),S.slot,S.bench);S.dex=d;S.bed=bed;S.used=u;note=""}
+  else if(!stage()){if(++S.crack>=6){const t=Date.now();S.born=S.last=S.pid=t;become(1,t);say("It's a Blip! Feed it and train it. It grows up in 30 minutes.");touch();return}}after();touch()}
+for(const i of[0,1,2])$("r"+i).onclick=()=>swapTo(i);
+$("rPrev").onclick=()=>swapTo(S.slot-1);$("rNext").onclick=()=>swapTo(S.slot+1);
+{let x0=0,y0=0;cv.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+cv.addEventListener("touchend",e=>{const t=e.changedTouches[0],dx=t.clientX-x0;if(Math.abs(dx)>45&&Math.abs(dx)>2*Math.abs(t.clientY-y0)){e.preventDefault();swapTo(S.slot+(dx<0?1:-1))}})}
 $("big").onclick=tapEgg;cv.onclick=()=>{if(!stage()&&!S.dead)tapEgg()};
 $("kFeed").onclick=act(()=>{if(S.hun>3)return say("It's stuffed.");S.hun++;S.hT=0;say("Crunch. That used to be a toaster.")});
 $("kSnack").onclick=act(()=>{if(S.pep>3)return say("It's already bouncing off the walls.");S.pep++;S.pT=0;if(++S.snk>5&&!S.sick){S.sick=1;say("Too many snacks. Now it's sick.")}else say(S.snk>3?"Easy. Much more and it'll get sick.":"It licked a nine-volt. Pep up.")});
@@ -560,7 +592,8 @@ $("bSpar").onclick=()=>{tick();if(S.dead||asleep())return $("sErr").textContent=
   const tag=()=>Math.random()*32768|0;begin(unpack(pack(S.sp,p,tag())),unpack(pack(sp,Math.max(1,Math.round(p*(.7+Math.random()*.4))),tag())),false)};
 function begin(me,foe,friend,link){const r=duel(me,foe,link?link.seed:""),old=me.code;$("dFight").close();let hurt=false;
   if(link)S.used=[...S.used,link.id].slice(-60);
-  if(!link||link.apply){S.tb++;S.b++;if(r.win){S.tw++;S.w++;S.eff++}if(S.pep)S.pep--;hurt=!r.win&&r.loser===0&&!S.sick;if(hurt)S.sick=1}if(friend)S.code="";
+  const t=!link||S.pid===link.pid?S:S.bench.find(p=>p&&p.pid===link.pid); // the pet that was locked in, even if it's frozen now
+  if(t&&!t.dead&&t.sp){t.tb++;t.b++;if(r.win){t.tw++;t.w++;t.eff++}if(t.pep)t.pep--;hurt=!r.win&&r.loser===0&&!t.sick;if(hurt)t.sick=1}if(friend)S.code="";
   if(!S.dex.includes(foe.sp))S.dex.push(foe.sp);
   const w=r.win?0:1,hits=[];for(let i=0;i<r.loser;i++)hits.push([w,1],[1-w,1]);hits.push([1-w,0],[w,1]);while(hits.filter(h=>h[0]===w&&h[1]).length<3)hits.push([w,1]);
   save();touch();anim={me:me.sp,foe:foe.sp,hits,hp:[3,3],win:r.win,t:0,done(){
@@ -572,8 +605,10 @@ function begin(me,foe,friend,link){const r=duel(me,foe,link?link.seed:""),old=me
 $("bCopy").onclick=e=>{tick();const t=btoa(JSON.stringify(S));$("save").value=t;copy(t,e.target,$("save"));setTimeout(()=>e.target.textContent="Copy save",2500)};
 let sure=0;$("bLoad").onclick=e=>{let o=null;try{o=adopt(JSON.parse(atob($("save").value.trim())))}catch(_){}
   if(!o){$("saveMsg").textContent="That isn't a full save. Paste the whole thing.";return}
-  if(!sure){sure=1;e.target.textContent="Replace my pet";$("saveMsg").textContent="This overwrites the pet on this phone. Tap again to do it.";setTimeout(()=>{sure=0;e.target.textContent="Load save"},6000);return}
-  sure=0;e.target.textContent="Load save";S=o;tick();after();touch();$("saveMsg").textContent="Loaded."};
+  const full=o.bench.some(Boolean);if(!full&&o.pid&&S.bench.some(p=>p&&p.pid===o.pid)){$("saveMsg").textContent="That pet is already in another slot.";return}
+  const busy=full?[S,...S.bench].some(p=>p&&p.sp):stage()>0;
+  if(busy&&!sure){sure=1;e.target.textContent=full?"Replace all my pets":"Replace this pet";$("saveMsg").textContent=full?"This save holds a whole roster and overwrites all three slots. Tap again to do it.":"This overwrites the pet you've picked. Tap again to do it, or pick an empty slot first.";setTimeout(()=>{sure=0;e.target.textContent="Load save"},6000);return}
+  sure=0;e.target.textContent="Load save";if(!full){o.dex=[...new Set([...S.dex,...o.dex])];o.used=[...new Set([...S.used,...o.used])].slice(-60);o=putIn(o,S.slot,S.bench)}S=o;tick();after();touch();$("saveMsg").textContent="Loaded."};
 // ---------- linked friends ----------
 const LINK=()=>API&&C.on;let mBusy=0;
 async function post(b){const r=await fetch(API+"/mail",{method:b?"POST":"GET",headers:{"x-pet":C.id,"content-type":"application/json"},body:b&&JSON.stringify(b)}),d=await r.json();if(!r.ok)throw Error(r.status===409?d.error:"Your pet isn't saved online yet. Try again in a moment.");mail=d;ui();palUI();playFights();return d}
@@ -590,12 +625,12 @@ function palUI(){const on=LINK();$("needC").hidden=!API||!!C.on;$("dLink").hidde
       btn("Accept","",x=>mailDo({op:"accept",id:inn.id,fc:f.fc},x));btn("Decline","alt",x=>mailDo({op:"decline",fc:f.fc},x))}
     else if(mineP&&out.status==="sent"){p.textContent=`Waiting for an answer. Both pets are locked in, yours at PWR ${mineP.p}. ${left(out.exp)} left.`;btn("Call it off","alt",x=>mailDo({op:"cancel",fc:f.fc},x))}
     else{p.textContent=out&&out.status==="declined"?"Turned down your last challenge.":out&&out.status==="expired"?"Never answered your last challenge.":`Send ${SP[S.sp][0]} at PWR ${power()}. Both pets lock in when you tap Challenge.`;
-      btn("Challenge","",x=>{tick();if(!stage()||S.dead)return;mailDo({op:"challenge",fc:f.fc,code:lock(),born:S.born,pet:SP[S.sp][0]},x)});let sure=0;btn("Unlink","link",x=>{if(!sure){sure=1;x.textContent="Really unlink?";return}mailDo({op:"unlink",fc:f.fc},x)})}
+      btn("Challenge","",x=>{tick();if(!stage()||S.dead)return;mailDo({op:"challenge",fc:f.fc,code:lock(),born:S.pid,pet:SP[S.sp][0]},x)});let sure=0;btn("Unlink","link",x=>{if(!sure){sure=1;x.textContent="Really unlink?";return}mailDo({op:"unlink",fc:f.fc},x)})}
     el.append(b,p,row);return el}))}
 const lock=()=>pack(S.sp,power(),Math.floor(Math.random()*32768));
 // Play any settled fight this pet hasn't seen. Its id goes in the save, so it can only count once.
 function playFights(){if(anim||["dRes","dTrain","dStats"].some(i=>$(i).open))return;const f=mail.fights.find(x=>!S.used.includes(x.id));if(!f)return;const me=unpack(f.me),foe=unpack(f.foe);if(!me||!foe){S.used.push(f.id);return}
-  tick();begin(me,foe,false,{id:f.id,fc:f.fc,seed:f.seed,apply:f.born===S.born&&!S.dead&&stage()>0})}
+  tick();begin(me,foe,false,{id:f.id,fc:f.fc,seed:f.seed,pid:f.born})}
 $("dRes").addEventListener("close",playFights);
 $("bNeed").onclick=async()=>{$("cOn").click();for(let i=0;i<60&&!C.rev;i++)await new Promise(r=>setTimeout(r,100));if(C.on){await mailbox();palUI();$("dLink").open=true;$("dCode").open=false}else $("pErr").textContent="Can't reach the server. Try again in a minute."};
 $("bFc").onclick=e=>{if(mail.fc){copy(show(mail.fc),e.target,$("fCode"));setTimeout(()=>e.target.textContent="Copy friend code",2500)}};
@@ -616,7 +651,7 @@ function take(d){const o=adopt(d.state);if(!o)return false;S=o;C.rev=d.rev;C.mod
 // Play the pet forward with nobody touching it, and note when it will want something.
 let looks=[]; // its full status as time passes, for the phone widget
 let line=[]; // what this pet will be, and its PWR, as time passes: lets the server lock it in for a challenge
-function forecast(){line=[];looks=[];let lk=null,sk="";const see=t=>{const v=[S.dead?-1:S.sp,S.dead||!stage()?0:power(),S.hun,S.pep,S.poo,S.sick?1:0,asleep(t)?1:0,S.lite?1:0],k=v.join();if(k!==sk&&looks.length<200){sk=k;looks.push([t,...v])}};see(S.last);if(!stage()||S.dead){line=[{t:0,code:""}];return[]}const real=S,n0=note,f0=flash,out=[],mark=t=>{const k=S.dead?"":S.sp+":"+power();if(k!==lk){lk=k;line.push({t,code:k&&lock()})}},add=(t,text,urgent)=>{if(urgent||C.mode==="all")out.push({t,text})};
+function forecast(){line=[];looks=[];let lk=null,sk="";const see=t=>{const v=[S.dead?-1:S.sp,S.dead||!stage()?0:power(),S.hun,S.pep,S.poo,S.sick?1:0,asleep(t)?1:0,S.lite?1:0],k=v.join();if(k!==sk&&looks.length<200){sk=k;looks.push([t,...v])}};see(S.last);if(!stage()||S.dead){line=[{t:0,code:""}];return[]}const real=S,n0=note,f0=flash,out=[],mark=t=>{const k=S.dead||!stage()?"":S.sp+":"+power();if(k!==lk){lk=k;line.push({t,code:k&&lock()})}},add=(t,text,urgent)=>{if(urgent||C.mode==="all")out.push({t,text})};
   S=structuredClone(S); // work on a copy, never the live pet
   let t=S.last;mark(0);for(let i=0;i<2880&&!S.dead&&out.length<50;i++){const p={...S},z=asleep(t);t+=MIN;minute(t);mark(t);see(t);const n=SP[p.sp][0],kid=stage()>1;
     if(S.dead){add(t,n+" didn't make it. "+S.why,1);break}
@@ -666,6 +701,6 @@ function boot(h){let had=0;try{const o=adopt(JSON.parse(localStorage.getItem(KEY
   document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick();after();pull();mailbox()}else if(C.on&&C.dirty)sync({},true)})}
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({S,r:$("rival").value}));
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
-if(location.hash==="#selftest")window.T={SPR,OPEN,SP,pack,unpack,duel,tidy,minute,power,get S(){return S},set S(v){S=v},clean,become,after,draw,adopt,forecast,get C(){return C},get mail(){return mail}};
+if(location.hash==="#selftest")window.T={swapTo,tick,SPR,OPEN,SP,pack,unpack,duel,tidy,minute,power,get S(){return S},set S(v){S=v},clean,become,after,draw,adopt,forecast,get C(){return C},get mail(){return mail}};
 }
 </script></body></html>

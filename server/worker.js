@@ -63,7 +63,7 @@ export class Pet {
     }
     if (pathname === "/look") {
       const pet = await this.db.get("pet"); if (!pet) return Response.json({ error: "none" }, { status: 404 });
-      return Response.json({ looks: pet.looks || [], fights: (await this.box()).in.map(c => c.exp) });
+      return Response.json({ looks: pet.looks || [], slot: Number(pet.state?.slot) || 0, fights: (await this.box()).in.map(c => c.exp) });
     }
     if (pathname === "/mail" || pathname === "/peer") {
       if (!(await this.db.get("pet"))) return Response.json({ error: "none" }, { status: 404 });
@@ -172,7 +172,7 @@ export class Pet {
       const pet = await this.db.get("pet"), now = Date.now(), mine = (pet.line || []).filter(x => x.t <= now + 6e4).at(-1);
       if (!mine) return { error: "They need to open the updated game once before you can challenge them." };
       if (!mine.code) return { error: "They don't have a living pet right now." };
-      f.name = d.name; m.in = m.in.filter(c => c.fc !== d.fc).concat({ id: d.id, fc: d.fc, code: d.code, exp: d.exp, mine: mine.code, born: Number(pet.state.born) || 0 });
+      f.name = d.name; m.in = m.in.filter(c => c.fc !== d.fc).concat({ id: d.id, fc: d.fc, code: d.code, exp: d.exp, mine: mine.code, born: Number(pet.state.pid || pet.state.born) || 0 });
       text = (d.name ? d.name + "'s " : "") + (d.pet || "A Scrapling") + " wants a fight. Both pets are locked in. You have 24 hours.";
     }
     if (d.op === "cancel") m.in = m.in.filter(c => c.id !== d.id);

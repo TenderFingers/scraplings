@@ -14,6 +14,10 @@ A virtual pet game about little monsters hatched from junk electronics. Raise on
 
 Spark beats Sludge, Sludge beats Rust, Rust beats Spark.
 
+## Three pets
+
+You can keep three pets, each with its own casing around the screen. Only the one you've picked gets hungry, ages or evolves. The other two are frozen until you switch to them.
+
 ## Saves
 
 Turn on cloud save to keep a copy on the server. You get a private recovery code that brings the pet back on any phone. You can also use **Copy save** and **Load save** at the bottom of the page to back it up or move it to another phone.
