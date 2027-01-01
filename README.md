@@ -18,6 +18,8 @@ Spark beats Sludge, Sludge beats Rust, Rust beats Spark.
 
 Three pages: every creature you've found, your fights with friends and the score against each one, and a Hall of Fame for pets that have died.
 
+There are also secret creatures. `SPOILERS.md` says what they are and how to get them, so don't open it if you're playing.
+
 ## Three pets
 
 You can keep three pets, each with its own casing around the screen. Each player chooses how they live, under **Settings**:
